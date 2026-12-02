@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="nb">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Admin · PandoBank</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;600&display=swap");
+body{font-family:Geist,system-ui,sans-serif}
+header .brand{font-weight:600}
+main h1,main h2{font-weight:500;letter-spacing:-.025em}
+main .balance,main dd,main .amount strong,main .money{font-family:"Geist Mono",monospace}
+main .balance{font-weight:400;letter-spacing:-.06em}
+:root{font-family:system-ui,sans-serif;color:#f7f6fa;background:#090909;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body{margin:0;background:#090909;min-height:100vh}
+header,main{width:min(100% - 32px,760px);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:26px 2px;color:#cfccd5;font-size:.85rem}
+.brand{color:#f7f6fa;font-size:1.05rem;font-weight:700}
+.surface{background:none;border:0}
+.hero{padding:clamp(18px,5vw,40px);margin-bottom:30px}
+h1,h2,p{margin:0}
+h1{font-size:1rem;font-weight:500;color:#cfccd5}
+.balance{font-size:clamp(2.45rem,9vw,5rem);font-weight:650;letter-spacing:-.065em;margin:3px 0 16px}
+.balance span{font-size:.43em;letter-spacing:0;color:#bdb9c6}
+dl{display:flex;gap:clamp(20px,6vw,48px);margin:0 0 30px}
+dt,.muted,time{color:#bdb9c6;font-size:.82rem}
+dd{margin:4px 0 0;font-weight:650}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2{font-size:1rem;font-weight:500;letter-spacing:normal;color:#cfccd5}
+.periods{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:0;padding:4px;background:#090909b8;border:1px solid #ffffff24;border-radius:100px}
+button{font:inherit;font-size:.8rem;color:#cfccd5;border:0;border-radius:100px;padding:8px 11px;background:transparent;cursor:pointer}
+.periods::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:100px;background:linear-gradient(#ffffff34,#ffffff12);backdrop-filter:blur(10px);transform:translateX(calc(var(--selected,2)*100%));transition:transform 200ms ease}.periods button{white-space:nowrap}button[aria-pressed=true]{color:#fff}@media(prefers-reduced-motion:reduce){.periods::before{transition:none}}
+canvas{display:block;width:100%;height:200px;margin-top:12px}
+.history{margin-bottom:36px}
+.history h2{margin:0 0 12px 4px}
+ul{list-style:none;padding:4px 16px;margin:0}
+li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 0}
+li+li{border-top:1px solid #ffffff14}
+.icon{display:grid;place-items:center;width:36px;height:36px}
+li strong{display:block;font-size:.92rem;font-weight:500}.amount strong{font-weight:650}
+li p{margin-top:3px;overflow-wrap:anywhere}
+.amount{text-align:right}
+html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
+.hero{padding:12px 0 24px;margin-bottom:24px;border-bottom:1px solid #ffffff24}
+.history h2{margin-left:0}
+.history ul{padding:0}
+.admin-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:44px}
+.admin-totals a{display:block;text-decoration:none}.child-total{position:relative}.child-total a::after{content:"";position:absolute;inset:0}
+.admin-totals a:hover{text-decoration:underline}
+.admin-totals dd{font-size:clamp(.85rem,3.8vw,1.25rem)}
+.history-controls{margin-bottom:12px}
+.history-controls h2{margin:0}
+.history-controls select{font:inherit;font-size:.85rem;color:#ddc9df;background:#251733;border:1px solid #efb8d359;border-radius:12px;padding:8px}
+.demo-note{margin-bottom:12px}
+body{padding-bottom:88px}
+.admin-actions{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px}
+.admin-actions button,.transaction-sheet .save{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--admin-action);color:#27162a;padding:12px 16px;font-weight:600;border-radius:100px}
+.transaction-sheet{color-scheme:light;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,540px);max-width:none;max-height:calc(100% - 16px);box-sizing:border-box;border:0;border-radius:28px 28px 0 0;background:white;color:#24172b;padding:20px 24px max(24px,env(safe-area-inset-bottom));overflow:auto}
+.transaction-sheet[open]{animation:slide-up 240ms ease-out}
+.transaction-sheet::backdrop{background:#100b19a0}
+@keyframes slide-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.transaction-sheet[open]{animation:none}}
+.sheet-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sheet-heading h2{color:inherit}
+.sheet-heading button{display:grid;place-items:center;color:inherit;background:transparent;width:40px;height:40px;padding:0}
+.transaction-sheet form{display:grid;gap:14px}
+.transaction-sheet label{display:grid;gap:6px;font-size:.9rem;font-weight:500}
+.transaction-sheet input,.transaction-sheet select,.transaction-sheet textarea{width:100%;font:inherit;padding:11px 12px;color:#24172b;background:#fff;border:1px solid #948799;border-radius:12px}
+.transaction-sheet textarea{resize:vertical}
+.transaction-sheet .form-error{color:#8e2538;margin:0;font-size:.88rem}
+.person-picker{min-width:0;margin:0;padding:0;border:0}
+.person-picker legend{margin-bottom:6px;font-size:.9rem;font-weight:500}
+.person-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:3px;border:1px solid #948799;border-radius:100px}
+.transaction-sheet .person-option{position:relative;display:grid;place-items:center;min-width:0;cursor:pointer}
+.person-option input[type="radio"]{position:absolute;opacity:0;width:1px;height:1px}
+.person-option span{width:100%;padding:8px 3px;text-align:center;border-radius:100px}
+.person-option input:checked+span{background:var(--admin-action);color:#27162a}
+.person-option input:focus-visible+span{text-decoration:underline;text-underline-offset:.2em}
+
+.type-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+#history li{position:relative}
+.history-edit{position:absolute;inset:0;width:100%;border-radius:0;color:inherit}
+.history-edit:hover,.history-edit:focus-visible{background:#efb8d312}
+</style>
+<link rel="stylesheet" href="theme.css">
+<style>
+:root{--admin-action:#ffc1ac}
+.periods::before{background:var(--admin-action)}
+.periods button[aria-pressed="true"]{color:#27162a}
+.transaction-sheet .save:focus-visible{background:var(--admin-action)}
+</style>
+<header><div class="brand"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</div><span>Admin</span></header>
+<main>
+<section class="hero surface" aria-labelledby="balance-label">
+<h1 id="balance-label">Totalt utestående</h1>
+<p class="balance" id="balance"></p>
+<dl class="admin-totals" id="child-totals" aria-label="Utestående per barn"></dl>
+<div class="chart-head">
+<h2>Samlet utestående</h2>
+<div class="periods" role="group" aria-label="Periode for saldograf">
+<button type="button" data-months="1" aria-pressed="false">1 mnd</button>
+<button type="button" data-months="6" aria-pressed="false">6 mnd</button>
+<button type="button" data-months="12" aria-pressed="true">1 år</button>
+<button type="button" data-months="0" aria-pressed="false">Alt</button>
+</div>
+</div>
+<canvas id="chart" role="img" aria-label="Saldoutvikling"></canvas>
+</section>
+<section class="history" aria-labelledby="history-label">
+<div class="chart-head history-controls"><h2 id="history-label">Historikk</h2><select id="child-filter" aria-label="Filtrer historikk på navn"><option value="">Alle</option></select></div>
+<ul class="surface" id="history"></ul>
+</section>
+</main>
+<div class="admin-actions" aria-label="Registrer transaksjon">
+<button type="button" id="new-transaction"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ny transaksjon</button>
+</div>
+<dialog class="transaction-sheet" id="transaction-sheet" aria-labelledby="sheet-title">
+<div class="sheet-heading"><h2 id="sheet-title">Utlån</h2><button type="button" id="close-sheet" aria-label="Lukk"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+<form id="transaction-form">
+<fieldset class="person-picker"><legend>Person</legend><div class="person-options" id="person-options"></div></fieldset>
+<fieldset class="person-picker"><legend>Hva vil du registrere?</legend><div class="person-options type-options">
+<label class="person-option"><input type="radio" name="type" value="loan" required><span>Utlån</span></label>
+<label class="person-option"><input type="radio" name="type" value="payment" required><span>Tilbakebetaling</span></label>
+</div></fieldset>
+<label>Beløp (kr)<input name="amount" type="text" inputmode="decimal" required></label>
+<label><span id="reason-label">Låneårsak</span><textarea name="note" rows="2" maxlength="240"></textarea></label>
+<label>Dato<input name="date" type="date" required></label>
+<p class="form-error" id="form-error" role="alert" hidden></p>
+<button class="save" type="submit">Lagre</button>
+</form>
+</dialog>
+<script>
+const ebbaTransactions = [
+  {
+    "date": "2024-12-04",
+    "amount": 1000,
+    "note": "Kalenderspleis"
+  },
+  {
+    "date": null,
+    "amount": 320,
+    "note": "Hotell"
+  },
+  {
+    "date": "2025-06-01",
+    "amount": 6606,
+    "note": "Flybilletter / Rhodos"
+  },
+  {
+    "date": null,
+    "amount": 440,
+    "note": "Bukse"
+  },
+  {
+    "date": null,
+    "amount": 400,
+    "note": "Drikke/alk"
+  },
+  {
+    "date": null,
+    "amount": 150,
+    "note": "Gavespleis med jentene"
+  },
+  {
+    "date": null,
+    "amount": 247,
+    "note": "Drikke/alk"
+  },
+  {
+    "date": null,
+    "amount": 150,
+    "note": "Sjåfør"
+  },
+  {
+    "date": null,
+    "amount": 400,
+    "note": "Taxi"
+  },
+  {
+    "date": "2025-06-28",
+    "amount": 6000,
+    "note": "Lommepenger"
+  },
+  {
+    "date": "2025-07-01",
+    "amount": 1300,
+    "note": "Fly"
+  },
+  {
+    "date": null,
+    "amount": 179,
+    "note": "Datapakke"
+  },
+  {
+    "date": null,
+    "amount": 200,
+    "note": "Låne penger"
+  },
+  {
+    "date": null,
+    "amount": 200,
+    "note": "Låne penger"
+  },
+  {
+    "date": null,
+    "amount": 400,
+    "note": "Drikke/Bytur"
+  },
+  {
+    "date": null,
+    "amount": 500,
+    "note": "Billetter"
+  },
+  {
+    "date": "2025-11-16",
+    "amount": 5000,
+    "note": "Hotell / Fly / London"
+  },
+  {
+    "date": null,
+    "amount": 650,
+    "note": "Gebyr navneendring"
+  },
+  {
+    "date": null,
+    "amount": 800,
+    "note": "Pass"
+  },
+  {
+    "date": "2025-12-07",
+    "amount": 5000,
+    "note": "London"
+  },
+  {
+    "date": "2025-12-09",
+    "amount": 1000,
+    "note": "London"
+  },
+  {
+    "date": "2025-12-10",
+    "amount": 500,
+    "note": "London"
+  },
+  {
+    "date": "2025-12-10",
+    "amount": 1500,
+    "note": "London"
+  },
+  {
+    "date": "2025-12-11",
+    "amount": 1500,
+    "note": "London"
+  },
+  {
+    "date": "2025-12-11",
+    "amount": 700,
+    "note": "London"
+  },
+  {
+    "date": null,
+    "amount": 500,
+    "note": "Lager 157"
+  },
+  {
+    "date": "2025-08-08",
+    "amount": -3000,
+    "note": "Tilbakebetaling"
+  },
+  {
+    "date": "2025-09-10",
+    "amount": -500,
+    "note": "Tilbakebetaling"
+  }
+];
+const children = [
+  { name: 'Ebba', page: 'eb-554484.html' },
+  { name: 'Lavrans', page: 'la-942050.html' },
+  { name: 'Elias', page: 'el-954237.html' }
+];
+const eliasTransactions = [
+  { date: '2026-06-30', amount: 7000, note: 'Husleie' },
+  { date: '2026-08-05', amount: -7000, note: '' }
+];
+const lavransTransactions = [
+  { date: null, amount: 12700, note: 'Billån' },
+  { date: null, amount: 700, note: 'Bytur' },
+  { date: null, amount: 2000, note: 'Bytur' },
+  { date: null, amount: 2000, note: 'Bilopplegg' },
+  { date: null, amount: 1000, note: 'Lommepenger' },
+  { date: null, amount: 1000, note: 'Bytur' },
+  { date: null, amount: -4000, note: 'Tidligere innbetalinger' },
+  { date: '2026-05-20', amount: -2000, note: '' },
+  { date: '2026-06-19', amount: -2000, note: '' }
+];
+const examples = children.flatMap(child =>
+  (child.name === 'Elias' ? eliasTransactions : child.name === 'Lavrans' ? lavransTransactions : ebbaTransactions).map((item, index) => ({ ...item, child: child.name, sampleId: child.name + (child.name === 'Ebba' ? "-import-" : "-2026-") + index }))
+).sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+const storageKey = 'pandobank-admin-transactions-from-import';
+let savedTransactions = [];
+try {
+  const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  if (Array.isArray(stored)) savedTransactions = stored;
+} catch {
+  // Example data remains available when local storage is blocked.
+}
+function allTransactions() {
+  const editedSamples = new Set(savedTransactions.map(item => item.sampleId));
+  return [...examples.filter(item => !editedSamples.has(item.sampleId)), ...savedTransactions.filter(item => !item.sampleId || examples.some(example => example.sampleId === item.sampleId))]
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+}
+let transactions = allTransactions();
+
+const formatter = new Intl.NumberFormat('nb-NO', {maximumFractionDigits: 2});
+const money = value => formatter.format(value) + ' kr';
+const dateFormat = new Intl.DateTimeFormat('nb-NO', {day:'numeric', month:'short', timeZone:'UTC'});
+const historyDateFormat = new Intl.DateTimeFormat('nb-NO', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+const axisFormat = new Intl.DateTimeFormat('nb-NO', {month:'short', year:'2-digit', timeZone:'UTC'});
+const byId = id => document.getElementById(id);
+const outstanding = items => items.reduce((sum, item) => sum + item.amount, 0);
+const childAmounts = new Map();
+const filter = byId('child-filter');
+for (const child of children) {
+  const entry = document.createElement('div');
+  const label = document.createElement('dt');
+  const link = document.createElement('a');
+  link.href = child.page;
+  link.textContent = child.name;
+  label.append(link);
+  const amount = document.createElement('dd');
+  childAmounts.set(child.name, amount);
+  entry.append(label, amount);
+  entry.className = 'child-total';
+  byId('child-totals').append(entry);
+  filter.add(new Option(child.name, child.name));
+}
+
+function renderTotals() {
+  byId('balance').innerHTML = formatter.format(outstanding(transactions)) + ' <span>kr</span>';
+  for (const [name, element] of childAmounts) {
+    const balance = outstanding(transactions.filter(item => item.child === name));
+    element.textContent = money(balance);
+  }
+}
+renderTotals();
+
+function renderHistory() {
+  const history = byId('history');
+  history.replaceChildren();
+  let previousYear;
+  for (const item of [...transactions].reverse()) {
+    if (filter.value && filter.value !== item.child) continue;
+    const year = item.date?.slice(0, 4) ?? 'Ukjent år';
+    if (year !== previousYear) {
+      const divider = document.createElement('li');
+      divider.className = 'history-year';
+      const heading = document.createElement('h3');
+      heading.textContent = year;
+      divider.append(heading);
+      byId('history').append(divider);
+      previousYear = year;
+    }
+    const payment = item.amount < 0;
+    const row = document.createElement('li');
+    if (payment) row.className = 'payment';
+    row.innerHTML = '<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=""></path></svg></span><div><strong></strong><p class="muted"></p></div><div class="amount"><strong></strong><time></time></div>';
+    row.querySelector('.icon path').setAttribute('d', payment ? 'm12 19-7-7 7-7M19 12H5' : 'M5 12h14m-7-7 7 7-7 7');
+    const [type, amount] = row.querySelectorAll('strong');
+    type.textContent = item.child + ' · ' + (payment ? 'Tilbakebetaling' : 'Utlån');
+    amount.textContent = (payment ? '−' : '+') + money(Math.abs(item.amount));
+    row.querySelector('p').textContent = item.note;
+    const date = row.querySelector('time');
+    if (item.date) date.dateTime = item.date;
+    date.textContent = item.date ? historyDateFormat.format(Date.parse(item.date)) : 'Ukjent dato';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'history-edit';
+    edit.setAttribute('aria-label', 'Rediger ' + type.textContent + ', ' + money(Math.abs(item.amount)) + ', ' + date.textContent);
+    edit.addEventListener('click', () => openTransaction(item));
+    row.append(edit);
+    history.append(row);
+  }
+}
+filter.addEventListener('change', renderHistory);
+renderHistory();
+
+const chart = byId('chart');
+const context = chart.getContext('2d');
+let months = 12;
+function drawChart() {
+  const end = Math.max(Date.parse(today()), Date.parse('2026-12-02'));
+  const startDate = new Date(end);
+  startDate.setUTCMonth(startDate.getUTCMonth() - months);
+  const start = months ? Number(startDate) : Date.parse(transactions.find(item => item.date)?.date) || end - 86400000;
+  const opening = transactions.reduce((sum, item) => (!item.date || Date.parse(item.date) < start) ? sum + item.amount : sum, 0);
+  let running = opening;
+  const points = [[start, opening]];
+  const dailyChanges = new Map();
+  for (const item of transactions) {
+    const date = Date.parse(item.date);
+    if (!item.date || date < start || date > end) continue;
+    dailyChanges.set(date, (dailyChanges.get(date) ?? 0) + item.amount);
+  }
+  for (const [date, change] of dailyChanges) {
+    points.push([date, running]);
+    running += change;
+    points.push([date, running]);
+  }
+  points.push([end, running]);
+  chart.setAttribute('aria-label', 'Saldoutvikling fra ' + dateFormat.format(start) + ' til ' + dateFormat.format(end) + '. Fra ' + money(opening) + ' til ' + money(running) + '.');
+  const width = chart.clientWidth;
+  const height = chart.clientHeight;
+  const ratio = window.devicePixelRatio || 1;
+  chart.width = width * ratio;
+  chart.height = height * ratio;
+  context.scale(ratio, ratio);
+  const ceiling = Math.max(2000, Math.ceil(Math.max(...points.map(point => point[1])) / 2000) * 2000);
+  const floor = Math.min(0, Math.floor(Math.min(...points.map(point => point[1])) / 2000) * 2000);
+  const left = 58;
+  const right = width - 8;
+  const bottom = height - 27;
+  const top = 14;
+  const x = date => left + (date - start) / (end - start) * (right - left);
+  const y = amount => bottom - (amount - floor) / (ceiling - floor) * (bottom - top);
+  context.font = '12px "Geist Mono", monospace';
+  context.fillStyle = '#ddc9df';
+  context.strokeStyle = '#efb8d32b';
+  for (const value of [floor, (floor + ceiling) / 2, ceiling]) {
+    context.textAlign = 'right';
+    context.fillText(formatter.format(value), left - 8, y(value) + 4);
+    context.beginPath();
+    context.moveTo(left, y(value));
+    context.lineTo(right, y(value));
+    context.stroke();
+  }
+  context.font = '12px Geist, system-ui';
+  [start, Math.round((start + end) / 2), end].forEach((date, index) => {
+    context.textAlign = ['left', 'center', 'right'][index];
+    context.fillText((end - start > 200 * 86400000 ? axisFormat : dateFormat).format(date), x(date), height - 4);
+  });
+  const trace = () => {
+    context.beginPath();
+    context.moveTo(x(start), y(opening));
+    for (const [date, amount] of points) context.lineTo(x(date), y(amount));
+  };
+  trace();
+  context.lineTo(right, bottom);
+  context.lineTo(left, bottom);
+  const fill = context.createLinearGradient(0, top, 0, bottom);
+  fill.addColorStop(0, '#dc887e45');
+  fill.addColorStop(1, '#dc887e04');
+  context.fillStyle = fill;
+  context.fill();
+  trace();
+  context.strokeStyle = '#ffad96';
+  context.lineWidth = 2.5;
+  context.lineJoin = 'round';
+  context.stroke();
+  context.beginPath();
+  context.arc(right, y(running), 4, 0, 2 * Math.PI);
+  context.fillStyle = '#ffad96';
+  context.fill();
+}
+const buttons = [...document.querySelectorAll('[data-months]')];
+for (const button of buttons) {
+  button.addEventListener('click', () => {
+    months = Number(button.dataset.months);
+    button.parentElement.style.setProperty('--selected', buttons.indexOf(button));
+    for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+    drawChart();
+  });
+}
+const sheet = byId('transaction-sheet');
+const form = byId('transaction-form');
+const amountInput = form.elements.amount;
+amountInput.addEventListener('input', () => {
+  const value = amountInput.value;
+  const caret = amountInput.selectionStart;
+  const raw = value.replace(/\s/g, '');
+  if (!/^\d*(?:[,.]\d*)?$/.test(raw)) return;
+  const formatted = raw.replace(/^\d+/, digits => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
+  if (formatted === value) return;
+
+  const charactersBeforeCaret = value.slice(0, caret).replace(/\s/g, '').length;
+  let position = 0;
+  let characters = 0;
+  while (position < formatted.length && characters < charactersBeforeCaret) {
+    if (formatted[position] !== ' ') characters++;
+    position++;
+  }
+  amountInput.value = formatted;
+  amountInput.setSelectionRange(position, position);
+});
+const error = byId('form-error');
+const personOptions = byId('person-options');
+for (const child of children) {
+  const label = document.createElement('label');
+  label.className = 'person-option';
+  const radio = document.createElement('input');
+  radio.type = 'radio';
+  radio.name = 'person';
+  radio.value = child.name;
+  radio.required = true;
+  const name = document.createElement('span');
+  name.textContent = child.name;
+  label.append(radio, name);
+  personOptions.append(label);
+}
+
+let editing = null;
+function today() {
+  const date = new Date();
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-');
+}
+function updateTransactionType() {
+  const loan = form.elements.type.value === 'loan';
+  form.elements.note.required = loan;
+  byId('reason-label').textContent = loan ? 'Låneårsak' : 'Notat (valgfritt)';
+}
+function openTransaction(item = null) {
+  editing = item;
+  form.reset();
+  form.elements.date.max = today();
+  form.elements.date.required = !item || Boolean(item.date);
+  form.elements.date.value = item ? (item.date ?? '') : today();
+  if (item) {
+    form.elements.type.value = item.amount < 0 ? 'payment' : 'loan';
+    form.elements.person.value = item.child;
+    amountInput.value = formatter.format(Math.abs(item.amount));
+    form.elements.note.value = item.note;
+  }
+  byId('sheet-title').textContent = !item ? 'Ny transaksjon' :
+    (item.amount < 0 ? 'Rediger tilbakebetaling' : 'Rediger utlån');
+  updateTransactionType();
+  error.hidden = true;
+  sheet.showModal();
+}
+byId('new-transaction').addEventListener('click', () => openTransaction());
+for (const option of form.elements.type) option.addEventListener('change', updateTransactionType);
+
+byId('close-sheet').addEventListener('click', () => sheet.close());
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const value = form.elements.amount.value.trim().replace(/\s/g, '').replace(',', '.');
+  const amount = Number(value);
+  const note = form.elements.note.value.trim();
+  const transactionType = form.elements.type.value;
+  error.hidden = false;
+  if (!/^\d+(?:\.\d{1,2})?$/.test(value) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
+    error.textContent = 'Skriv inn et beløp over 0 kr med opptil to desimaler.';
+    return;
+  }
+  if (transactionType === 'loan' && !note) {
+    error.textContent = 'Skriv inn en låneårsak.';
+    return;
+  }
+  const item = {
+    child: form.elements.person.value,
+    date: form.elements.date.value || null,
+    note,
+    amount: transactionType === 'loan' ? amount : -amount
+  };
+  if (editing?.sampleId) item.sampleId = editing.sampleId;
+  const updated = [...savedTransactions.filter(item => !item.sampleId || examples.some(example => example.sampleId === item.sampleId))];
+  const index = updated.indexOf(editing);
+  if (index < 0) updated.push(item);
+  else updated[index] = item;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(updated));
+  } catch {
+    error.textContent = 'Kunne ikke lagre i denne nettleseren.';
+    return;
+  }
+  savedTransactions = updated;
+  transactions = allTransactions();
+  if (filter.value && filter.value !== item.child) filter.value = item.child;
+  renderTotals();
+  renderHistory();
+  drawChart();
+  sheet.close();
+});
+new ResizeObserver(drawChart).observe(chart);
+document.fonts.load('12px "Geist Mono"').then(() => document.fonts.load('12px Geist')).then(drawChart, drawChart);
+</script>
+</html>
