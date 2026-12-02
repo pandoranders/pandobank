@@ -1,0 +1,27 @@
+:root{color:#f9edf6;background:#201631}
+body{background:radial-gradient(ellipse at 102% 0%,#3a1938 0%,transparent 70%),radial-gradient(ellipse at 0% 0%,#1b1533 0%,transparent 70%),#251733;min-height:100vh}
+.pando-mark{display:block;flex:none;color:#dc887e}
+.brand,.admin-brand{display:flex;align-items:center;gap:10px}
+header,h1,h2,.balance span,dt,.muted,time,button,p{color:#ddc9df}
+.balance{color:#f9edf6}
+.hero,li+li{border-color:#efb8d32b}
+.periods{background:#1b142bd9;border-color:#efb8d359}
+.periods::before{background:linear-gradient(#a25864,#754253)}
+.icon{color:#ff846f}
+.payment .icon{color:#edd5ff}
+main a{color:#ffc1ac}
+
+:focus-visible{outline:none}
+a:focus-visible,button:focus-visible{text-decoration:underline;text-underline-offset:.2em}
+.periods button:focus-visible,.history-controls select:focus-visible,.admin-actions button:focus-visible{background-color:#68445f;color:#fff}
+.transaction-sheet :is(input,select,textarea):focus-visible{border-color:#6b367a}
+.sheet-heading button:focus-visible{color:#943c62}
+.sheet-heading button:focus-visible svg{stroke-width:3}
+.transaction-sheet .save:focus-visible{text-decoration:underline}
+.child-share{position:relative;display:flex;align-items:center;gap:4px}
+.child-share button{min-height:44px;padding:0 8px;font:inherit;color:#ffc1ac;background:transparent}
+#copy-status:not(:empty){position:absolute;right:0;top:100%;white-space:nowrap;color:#f9edf6;background:#35213e;border-radius:8px;padding:6px 10px;z-index:1}
+#history .history-year{display:block;padding:20px 0 6px;border:0}
+#history .history-year:first-child{padding-top:4px}
+#history .history-year+li{border-top:0}
+.history-year h3{margin:0;font-size:.85rem;font-weight:500;color:#ddc9df}
