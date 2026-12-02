@@ -91,7 +91,17 @@ body{padding-bottom:88px}
 .transaction-sheet .save:focus-visible{background:var(--admin-action)}
 </style>
 <header><div class="brand"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</div><span>Admin</span></header>
-<main>
+<section class="bank-access" aria-label="Innlogging">
+  <form id="bank-login">
+    <h1>Logg inn</h1>
+    <label>E-post <input name="email" type="email" autocomplete="username" required></label>
+    <label>Passord <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" disabled>Logg inn</button>
+  </form>
+  <button type="button" id="bank-logout" hidden>Logg ut</button>
+  <p id="bank-status" role="status"></p>
+</section>
+<main hidden>
 <section class="hero surface" aria-labelledby="balance-label">
 <h1 id="balance-label">Totalt utestående</h1>
 <p class="balance" id="balance"></p>
@@ -112,7 +122,7 @@ body{padding-bottom:88px}
 <ul class="surface" id="history"></ul>
 </section>
 </main>
-<div class="admin-actions" aria-label="Registrer transaksjon">
+<div hidden class="admin-actions" aria-label="Registrer transaksjon">
 <button type="button" id="new-transaction"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ny transaksjon</button>
 </div>
 <dialog class="transaction-sheet" id="transaction-sheet" aria-labelledby="sheet-title">
@@ -131,186 +141,24 @@ body{padding-bottom:88px}
 </form>
 </dialog>
 <script>
-const ebbaTransactions = [
-  {
-    "date": "2024-12-04",
-    "amount": 1000,
-    "note": "Kalenderspleis"
-  },
-  {
-    "date": null,
-    "amount": 320,
-    "note": "Hotell"
-  },
-  {
-    "date": "2025-06-01",
-    "amount": 6606,
-    "note": "Flybilletter / Rhodos"
-  },
-  {
-    "date": null,
-    "amount": 440,
-    "note": "Bukse"
-  },
-  {
-    "date": null,
-    "amount": 400,
-    "note": "Drikke/alk"
-  },
-  {
-    "date": null,
-    "amount": 150,
-    "note": "Gavespleis med jentene"
-  },
-  {
-    "date": null,
-    "amount": 247,
-    "note": "Drikke/alk"
-  },
-  {
-    "date": null,
-    "amount": 150,
-    "note": "Sjåfør"
-  },
-  {
-    "date": null,
-    "amount": 400,
-    "note": "Taxi"
-  },
-  {
-    "date": "2025-06-28",
-    "amount": 6000,
-    "note": "Lommepenger"
-  },
-  {
-    "date": "2025-07-01",
-    "amount": 1300,
-    "note": "Fly"
-  },
-  {
-    "date": null,
-    "amount": 179,
-    "note": "Datapakke"
-  },
-  {
-    "date": null,
-    "amount": 200,
-    "note": "Låne penger"
-  },
-  {
-    "date": null,
-    "amount": 200,
-    "note": "Låne penger"
-  },
-  {
-    "date": null,
-    "amount": 400,
-    "note": "Drikke/Bytur"
-  },
-  {
-    "date": null,
-    "amount": 500,
-    "note": "Billetter"
-  },
-  {
-    "date": "2025-11-16",
-    "amount": 5000,
-    "note": "Hotell / Fly / London"
-  },
-  {
-    "date": null,
-    "amount": 650,
-    "note": "Gebyr navneendring"
-  },
-  {
-    "date": null,
-    "amount": 800,
-    "note": "Pass"
-  },
-  {
-    "date": "2025-12-07",
-    "amount": 5000,
-    "note": "London"
-  },
-  {
-    "date": "2025-12-09",
-    "amount": 1000,
-    "note": "London"
-  },
-  {
-    "date": "2025-12-10",
-    "amount": 500,
-    "note": "London"
-  },
-  {
-    "date": "2025-12-10",
-    "amount": 1500,
-    "note": "London"
-  },
-  {
-    "date": "2025-12-11",
-    "amount": 1500,
-    "note": "London"
-  },
-  {
-    "date": "2025-12-11",
-    "amount": 700,
-    "note": "London"
-  },
-  {
-    "date": null,
-    "amount": 500,
-    "note": "Lager 157"
-  },
-  {
-    "date": "2025-08-08",
-    "amount": -3000,
-    "note": "Tilbakebetaling"
-  },
-  {
-    "date": "2025-09-10",
-    "amount": -500,
-    "note": "Tilbakebetaling"
-  }
-];
+if (location.protocol === 'file:') {
+  const status = document.getElementById('bank-status');
+  status.append('For lokal innlogging, åpne ');
+  const preview = document.createElement('a');
+  preview.href = 'http://127.0.0.1:8793/';
+  preview.textContent = 'PandoBank via den lokale webserveren';
+  status.append(preview, '.');
+}
+</script>
+<script type="module">
+import { openBank, saveTransaction, sortTransactions } from './bank.js';
 const children = [
   { name: 'Ebba', page: 'eb-554484.html' },
   { name: 'Lavrans', page: 'la-942050.html' },
   { name: 'Elias', page: 'el-954237.html' }
 ];
-const eliasTransactions = [
-  { date: '2026-06-30', amount: 7000, note: 'Husleie' },
-  { date: '2026-08-05', amount: -7000, note: '' }
-];
-const lavransTransactions = [
-  { date: null, amount: 12700, note: 'Billån' },
-  { date: null, amount: 700, note: 'Bytur' },
-  { date: null, amount: 2000, note: 'Bytur' },
-  { date: null, amount: 2000, note: 'Bilopplegg' },
-  { date: null, amount: 1000, note: 'Lommepenger' },
-  { date: null, amount: 1000, note: 'Bytur' },
-  { date: null, amount: -4000, note: 'Tidligere innbetalinger' },
-  { date: '2026-05-20', amount: -2000, note: '' },
-  { date: '2026-06-19', amount: -2000, note: '' }
-];
-const examples = children.flatMap(child =>
-  (child.name === 'Elias' ? eliasTransactions : child.name === 'Lavrans' ? lavransTransactions : ebbaTransactions).map((item, index) => ({ ...item, child: child.name, sampleId: child.name + (child.name === 'Ebba' ? "-import-" : "-2026-") + index }))
-).sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
-const storageKey = 'pandobank-admin-transactions-from-import';
-let savedTransactions = [];
-try {
-  const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
-  if (Array.isArray(stored)) savedTransactions = stored;
-} catch {
-  // Example data remains available when local storage is blocked.
-}
-function allTransactions() {
-  const editedSamples = new Set(savedTransactions.map(item => item.sampleId));
-  return [...examples.filter(item => !editedSamples.has(item.sampleId)), ...savedTransactions.filter(item => !item.sampleId || examples.some(example => example.sampleId === item.sampleId))]
-    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
-}
-let transactions = allTransactions();
-
+let transactions = [];
+let bankClient;
 const formatter = new Intl.NumberFormat('nb-NO', {maximumFractionDigits: 2});
 const money = value => formatter.format(value) + ' kr';
 const dateFormat = new Intl.DateTimeFormat('nb-NO', {day:'numeric', month:'short', timeZone:'UTC'});
@@ -342,7 +190,6 @@ function renderTotals() {
     element.textContent = money(balance);
   }
 }
-renderTotals();
 
 function renderHistory() {
   const history = byId('history');
@@ -382,7 +229,6 @@ function renderHistory() {
   }
 }
 filter.addEventListener('change', renderHistory);
-renderHistory();
 
 const chart = byId('chart');
 const context = chart.getContext('2d');
@@ -420,7 +266,7 @@ function drawChart() {
   const right = width - 8;
   const bottom = height - 27;
   const top = 14;
-  const x = date => left + (date - start) / (end - start) * (right - left);
+  const x = date => left + (date - start) / Math.max(86400000, end - start) * (right - left);
   const y = amount => bottom - (amount - floor) / (ceiling - floor) * (bottom - top);
   context.font = '12px "Geist Mono", monospace';
   context.fillStyle = '#ddc9df';
@@ -508,6 +354,8 @@ for (const child of children) {
 }
 
 let editing = null;
+let saving = false;
+let newTransactionId;
 function today() {
   const date = new Date();
   return [
@@ -523,6 +371,7 @@ function updateTransactionType() {
 }
 function openTransaction(item = null) {
   editing = item;
+  newTransactionId = item ? null : crypto.randomUUID();
   form.reset();
   form.elements.date.max = today();
   form.elements.date.required = !item || Boolean(item.date);
@@ -542,16 +391,18 @@ function openTransaction(item = null) {
 byId('new-transaction').addEventListener('click', () => openTransaction());
 for (const option of form.elements.type) option.addEventListener('change', updateTransactionType);
 
-byId('close-sheet').addEventListener('click', () => sheet.close());
+byId('close-sheet').addEventListener('click', () => { if (!saving) sheet.close(); });
+sheet.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
 
-form.addEventListener('submit', event => {
+form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (saving) return;
   const value = form.elements.amount.value.trim().replace(/\s/g, '').replace(',', '.');
   const amount = Number(value);
   const note = form.elements.note.value.trim();
   const transactionType = form.elements.type.value;
   error.hidden = false;
-  if (!/^\d+(?:\.\d{1,2})?$/.test(value) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
+  if (!/^\d+(?:\.\d{1,2})?$/.test(value) || amount <= 0 || amount >= 1e12) {
     error.textContent = 'Skriv inn et beløp over 0 kr med opptil to desimaler.';
     return;
   }
@@ -565,19 +416,19 @@ form.addEventListener('submit', event => {
     note,
     amount: transactionType === 'loan' ? amount : -amount
   };
-  if (editing?.sampleId) item.sampleId = editing.sampleId;
-  const updated = [...savedTransactions.filter(item => !item.sampleId || examples.some(example => example.sampleId === item.sampleId))];
-  const index = updated.indexOf(editing);
-  if (index < 0) updated.push(item);
-  else updated[index] = item;
+  const submit = form.querySelector('[type="submit"]');
+  saving = true;
+  submit.disabled = true;
   try {
-    localStorage.setItem(storageKey, JSON.stringify(updated));
+    const saved = await saveTransaction(bankClient, editing?.id ?? newTransactionId, item, Boolean(editing));
+    transactions = sortTransactions([...transactions.filter(row => row.id !== saved.id), saved]);
   } catch {
-    error.textContent = 'Kunne ikke lagre i denne nettleseren.';
+    error.textContent = 'Kunne ikke bekrefte lagringen. Sjekk historikken eller prøv igjen.';
     return;
+  } finally {
+    saving = false;
+    submit.disabled = false;
   }
-  savedTransactions = updated;
-  transactions = allTransactions();
   if (filter.value && filter.value !== item.child) filter.value = item.child;
   renderTotals();
   renderHistory();
@@ -586,5 +437,12 @@ form.addEventListener('submit', event => {
 });
 new ResizeObserver(drawChart).observe(chart);
 document.fonts.load('12px "Geist Mono"').then(() => document.fonts.load('12px Geist')).then(drawChart, drawChart);
+openBank(null, (rows, client) => {
+  bankClient = client;
+  transactions = rows;
+  renderTotals();
+  renderHistory();
+  drawChart();
+});
 </script>
 </html>

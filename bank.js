@@ -1,0 +1,153 @@
+import { supabaseUrl, supabasePublishableKey } from './supabase-config.js';
+
+const fields = 'id,child,date,note,amount,sequence';
+
+export function sortTransactions(rows) {
+  return rows.sort((a, b) =>
+    (a.date ?? '').localeCompare(b.date ?? '') || a.sequence - b.sequence
+  );
+}
+
+async function loadTransactions(client, account) {
+  const rows = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    let query = client.from('pandobank_transactions').select(fields)
+      .order('date', { ascending: true, nullsFirst: true }).order('sequence')
+      .range(offset, offset + pageSize - 1);
+    if (account) query = query.eq('child', account);
+    const { data, error } = await query;
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < pageSize) return rows;
+  }
+}
+
+export async function saveTransaction(client, id, item, isEdit) {
+  const table = client.from('pandobank_transactions');
+  const query = isEdit ? table.update(item).eq('id', id) : table.insert({ id, ...item });
+  const { data, error } = await query.select(fields).single();
+  if (!isEdit && error?.code === '23505') {
+    const { data: existing } = await table.select(fields).eq('id', id).maybeSingle();
+    if (existing && Object.entries(item).every(([key, value]) => existing[key] === value)) {
+      return existing;
+    }
+  }
+  if (error) throw error;
+  return data;
+}
+
+export async function openBank(account, render) {
+  const login = document.getElementById('bank-login');
+  const status = document.getElementById('bank-status');
+  const content = document.querySelector('main');
+  const actions = document.querySelector('.admin-actions');
+  const logout = document.getElementById('bank-logout');
+  const submit = login.querySelector('button');
+  let client;
+  let sessionVersion = 0;
+
+  async function load(session) {
+    if (!session) {
+      status.textContent = '';
+      return;
+    }
+    const version = sessionVersion;
+    logout.hidden = false;
+    status.textContent = 'Henter transaksjoner …';
+    const { data: access, error } = await client.from('pandobank_access')
+      .select('role,account').eq('user_id', session.user.id).maybeSingle();
+    if (error) throw error;
+    if (version !== sessionVersion) return;
+    const permitted = access?.role === 'admin' || (account && access?.account === account);
+    if (!permitted) {
+      status.textContent = 'Denne brukeren har ikke tilgang til siden.';
+      logout.hidden = false;
+      return;
+    }
+    const transactions = await loadTransactions(client, account);
+    if (version !== sessionVersion) return;
+    content.hidden = false;
+    if (actions) actions.hidden = false;
+    login.hidden = true;
+    logout.hidden = false;
+    render(transactions, client);
+    status.textContent = '';
+  }
+
+  function lockPage() {
+    content.hidden = true;
+    if (actions) actions.hidden = true;
+    document.querySelector('dialog[open]')?.close();
+  }
+
+  function loadError() {
+    lockPage();
+    login.hidden = false;
+    status.textContent = 'Kunne ikke hente PandoBank. Prøv igjen.';
+  }
+
+  if (!supabaseUrl || !supabasePublishableKey.startsWith('sb_publishable_')) {
+    status.textContent = 'PandoBank er ikke koblet til databasen ennå.';
+    return;
+  }
+
+  try {
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
+    client = createClient(supabaseUrl, supabasePublishableKey, { auth: { detectSessionInUrl: false } });
+  } catch {
+    loadError();
+    return;
+  }
+
+  client.auth.onAuthStateChange(event => {
+    if (event === 'SIGNED_OUT') {
+      sessionVersion++;
+      lockPage();
+      window.location.reload();
+    }
+  });
+
+  login.addEventListener('submit', async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    status.textContent = 'Logger inn …';
+    try {
+      const { data, error } = await client.auth.signInWithPassword({
+        email: login.elements.email.value.trim(),
+        password: login.elements.password.value
+      });
+      if (error) {
+        status.textContent = 'Kunne ikke logge inn. Sjekk e-post og passord.';
+        return;
+      }
+      login.reset();
+      await load(data.session);
+    } catch {
+      loadError();
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  logout.addEventListener('click', async () => {
+    logout.disabled = true;
+    try {
+      const { error } = await client.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+    } catch {
+      status.textContent = 'Kunne ikke logge ut. Prøv igjen.';
+      logout.disabled = false;
+    }
+  });
+
+  try {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    await load(data.session);
+  } catch {
+    loadError();
+  } finally {
+    submit.disabled = false;
+  }
+}

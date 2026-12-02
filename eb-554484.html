@@ -48,7 +48,17 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 </style>
 <link rel="stylesheet" href="theme.css">
 <header><div class="brand"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</div><span class="child-share"><button type="button" id="copy-link" aria-label="Kopier lenke til siden til Ebba" title="Kopier lenke">Ebba</button><span id="copy-status" role="status"></span></span></header>
-<main>
+<section class="bank-access" aria-label="Innlogging">
+  <form id="bank-login">
+    <h1>Logg inn</h1>
+    <label>E-post <input name="email" type="email" autocomplete="username" required></label>
+    <label>Passord <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" disabled>Logg inn</button>
+  </form>
+  <button type="button" id="bank-logout" hidden>Logg ut</button>
+  <p id="bank-status" role="status"></p>
+</section>
+<main hidden>
 <section class="hero surface" aria-labelledby="balance-label">
 <h1 id="balance-label">Gjenstår å betale</h1>
 <p class="balance" id="balance"></p>
@@ -70,282 +80,156 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 </section>
 </main>
 <script>
-const transactions = [
-  {
-    "date": "2024-12-04",
-    "amount": 1000,
-    "note": "Kalenderspleis"
-  },
-  {
-    "date": null,
-    "amount": 320,
-    "note": "Hotell"
-  },
-  {
-    "date": "2025-06-01",
-    "amount": 6606,
-    "note": "Flybilletter / Rhodos"
-  },
-  {
-    "date": null,
-    "amount": 440,
-    "note": "Bukse"
-  },
-  {
-    "date": null,
-    "amount": 400,
-    "note": "Drikke/alk"
-  },
-  {
-    "date": null,
-    "amount": 150,
-    "note": "Gavespleis med jentene"
-  },
-  {
-    "date": null,
-    "amount": 247,
-    "note": "Drikke/alk"
-  },
-  {
-    "date": null,
-    "amount": 150,
-    "note": "Sjåfør"
-  },
-  {
-    "date": null,
-    "amount": 400,
-    "note": "Taxi"
-  },
-  {
-    "date": "2025-06-28",
-    "amount": 6000,
-    "note": "Lommepenger"
-  },
-  {
-    "date": "2025-07-01",
-    "amount": 1300,
-    "note": "Fly"
-  },
-  {
-    "date": null,
-    "amount": 179,
-    "note": "Datapakke"
-  },
-  {
-    "date": null,
-    "amount": 200,
-    "note": "Låne penger"
-  },
-  {
-    "date": null,
-    "amount": 200,
-    "note": "Låne penger"
-  },
-  {
-    "date": null,
-    "amount": 400,
-    "note": "Drikke/Bytur"
-  },
-  {
-    "date": null,
-    "amount": 500,
-    "note": "Billetter"
-  },
-  {
-    "date": "2025-11-16",
-    "amount": 5000,
-    "note": "Hotell / Fly / London"
-  },
-  {
-    "date": null,
-    "amount": 650,
-    "note": "Gebyr navneendring"
-  },
-  {
-    "date": null,
-    "amount": 800,
-    "note": "Pass"
-  },
-  {
-    "date": "2025-12-07",
-    "amount": 5000,
-    "note": "London"
-  },
-  {
-    "date": "2025-12-09",
-    "amount": 1000,
-    "note": "London"
-  },
-  {
-    "date": "2025-12-10",
-    "amount": 500,
-    "note": "London"
-  },
-  {
-    "date": "2025-12-10",
-    "amount": 1500,
-    "note": "London"
-  },
-  {
-    "date": "2025-12-11",
-    "amount": 1500,
-    "note": "London"
-  },
-  {
-    "date": "2025-12-11",
-    "amount": 700,
-    "note": "London"
-  },
-  {
-    "date": null,
-    "amount": 500,
-    "note": "Lager 157"
-  },
-  {
-    "date": "2025-08-08",
-    "amount": -3000,
-    "note": "Tilbakebetaling"
-  },
-  {
-    "date": "2025-09-10",
-    "amount": -500,
-    "note": "Tilbakebetaling"
-  }
-].sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
-const end = Date.parse('2026-12-02');
-const formatter = new Intl.NumberFormat('nb-NO');
-const money = value => formatter.format(value) + ' kr';
-const dateFormat = new Intl.DateTimeFormat('nb-NO', {day:'numeric', month:'short', timeZone:'UTC'});
-const historyDateFormat = new Intl.DateTimeFormat('nb-NO', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
-const axisFormat = new Intl.DateTimeFormat('nb-NO', {month:'short', year:'2-digit', timeZone:'UTC'});
-const byId = id => document.getElementById(id);
-const borrowed = transactions.reduce((sum, item) => sum + Math.max(0, item.amount), 0);
-const paid = transactions.reduce((sum, item) => sum + Math.max(0, -item.amount), 0);
-const balance = borrowed - paid;
-byId('balance').innerHTML = formatter.format(balance) + ' <span>kr</span>';
-byId('borrowed').textContent = money(borrowed);
-byId('paid').textContent = money(paid);
-
-let previousYear;
-for (const item of [...transactions].reverse()) {
-  const year = item.date?.slice(0, 4) ?? 'Ukjent år';
-  if (year !== previousYear) {
-    const divider = document.createElement('li');
-    divider.className = 'history-year';
-    const heading = document.createElement('h3');
-    heading.textContent = year;
-    divider.append(heading);
-    byId('history').append(divider);
-    previousYear = year;
-  }
-  const payment = item.amount < 0;
-  const row = document.createElement('li');
-  if (payment) row.className = 'payment';
-  row.innerHTML = '<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=""></path></svg></span><div><strong></strong><p class="muted"></p></div><div class="amount"><strong></strong><time></time></div>';
-  row.querySelector('.icon path').setAttribute('d', payment ? 'm12 19-7-7 7-7M19 12H5' : 'M5 12h14m-7-7 7 7-7 7');
-  const [type, amount] = row.querySelectorAll('strong');
-  type.textContent = payment ? 'Tilbakebetaling' : 'Utlån';
-  amount.textContent = (payment ? '−' : '+') + money(Math.abs(item.amount));
-  row.querySelector('p').textContent = item.note;
-  const date = row.querySelector('time');
-  if (item.date) date.dateTime = item.date;
-  date.textContent = item.date ? historyDateFormat.format(Date.parse(item.date)) : 'Ukjent dato';
-  byId('history').append(row);
+if (location.protocol === 'file:') {
+  const status = document.getElementById('bank-status');
+  status.append('For lokal innlogging, åpne ');
+  const preview = document.createElement('a');
+  preview.href = 'http://127.0.0.1:8793/eb-554484.html';
+  preview.textContent = 'PandoBank via den lokale webserveren';
+  status.append(preview, '.');
 }
+</script>
+<script type="module">
+import { openBank } from './bank.js';
 
-const chart = byId('chart');
-const context = chart.getContext('2d');
-let months = 12;
-function drawChart() {
-  const startDate = new Date(end);
-  startDate.setUTCMonth(startDate.getUTCMonth() - months);
-  const start = months ? Number(startDate) : Date.parse(transactions.find(item => item.date)?.date) || end - 86400000;
-  const opening = transactions.reduce((sum, item) => (!item.date || Date.parse(item.date) < start) ? sum + item.amount : sum, 0);
-  let running = opening;
-  const points = [[start, opening]];
-  for (const item of transactions) {
-    const date = Date.parse(item.date);
-    if (!item.date || date < start || date > end) continue;
-    points.push([date, running], [date, running += item.amount]);
+openBank("Ebba", render);
+
+function render(transactions) {
+  const end = new Date().setUTCHours(0, 0, 0, 0);
+  const formatter = new Intl.NumberFormat('nb-NO', {maximumFractionDigits: 2});
+  const money = value => formatter.format(value) + ' kr';
+  const dateFormat = new Intl.DateTimeFormat('nb-NO', {day:'numeric', month:'short', timeZone:'UTC'});
+  const historyDateFormat = new Intl.DateTimeFormat('nb-NO', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+  const axisFormat = new Intl.DateTimeFormat('nb-NO', {month:'short', year:'2-digit', timeZone:'UTC'});
+  const byId = id => document.getElementById(id);
+  const borrowed = transactions.reduce((sum, item) => sum + Math.max(0, item.amount), 0);
+  const paid = transactions.reduce((sum, item) => sum + Math.max(0, -item.amount), 0);
+  const balance = borrowed - paid;
+  byId('balance').innerHTML = formatter.format(balance) + ' <span>kr</span>';
+  byId('borrowed').textContent = money(borrowed);
+  byId('paid').textContent = money(paid);
+
+  let previousYear;
+  for (const item of [...transactions].reverse()) {
+    const year = item.date?.slice(0, 4) ?? 'Ukjent år';
+    if (year !== previousYear) {
+      const divider = document.createElement('li');
+      divider.className = 'history-year';
+      const heading = document.createElement('h3');
+      heading.textContent = year;
+      divider.append(heading);
+      byId('history').append(divider);
+      previousYear = year;
+    }
+    const payment = item.amount < 0;
+    const row = document.createElement('li');
+    if (payment) row.className = 'payment';
+    row.innerHTML = '<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=""></path></svg></span><div><strong></strong><p class="muted"></p></div><div class="amount"><strong></strong><time></time></div>';
+    row.querySelector('.icon path').setAttribute('d', payment ? 'm12 19-7-7 7-7M19 12H5' : 'M5 12h14m-7-7 7 7-7 7');
+    const [type, amount] = row.querySelectorAll('strong');
+    type.textContent = payment ? 'Tilbakebetaling' : 'Utlån';
+    amount.textContent = (payment ? '−' : '+') + money(Math.abs(item.amount));
+    row.querySelector('p').textContent = item.note;
+    const date = row.querySelector('time');
+    if (item.date) date.dateTime = item.date;
+    date.textContent = item.date ? historyDateFormat.format(Date.parse(item.date)) : 'Ukjent dato';
+    byId('history').append(row);
   }
-  points.push([end, running]);
-  chart.setAttribute('aria-label', 'Saldoutvikling fra ' + dateFormat.format(start) + ' til ' + dateFormat.format(end) + '. Fra ' + money(opening) + ' til ' + money(running) + '.');
-  const width = chart.clientWidth;
-  const height = chart.clientHeight;
-  const ratio = window.devicePixelRatio || 1;
-  chart.width = width * ratio;
-  chart.height = height * ratio;
-  context.scale(ratio, ratio);
-  const ceiling = Math.max(2000, Math.ceil(Math.max(...points.map(point => point[1])) / 2000) * 2000);
-  const left = 48;
-  const right = width - 8;
-  const bottom = height - 27;
-  const top = 14;
-  const x = date => left + (date - start) / (end - start) * (right - left);
-  const y = amount => bottom - amount / ceiling * (bottom - top);
-  context.font = '12px "Geist Mono", monospace';
-  context.fillStyle = '#ddc9df';
-  context.strokeStyle = '#efb8d32b';
-  for (const value of [0, ceiling / 2, ceiling]) {
-    context.textAlign = 'right';
-    context.fillText(formatter.format(value), left - 8, y(value) + 4);
-    context.beginPath();
-    context.moveTo(left, y(value));
-    context.lineTo(right, y(value));
+
+  const chart = byId('chart');
+  const context = chart.getContext('2d');
+  let months = 12;
+  function drawChart() {
+    const startDate = new Date(end);
+    startDate.setUTCMonth(startDate.getUTCMonth() - months);
+    const start = months ? Number(startDate) : Date.parse(transactions.find(item => item.date)?.date) || end - 86400000;
+    const opening = transactions.reduce((sum, item) => (!item.date || Date.parse(item.date) < start) ? sum + item.amount : sum, 0);
+    let running = opening;
+    const points = [[start, opening]];
+    for (const item of transactions) {
+      const date = Date.parse(item.date);
+      if (!item.date || date < start || date > end) continue;
+      points.push([date, running], [date, running += item.amount]);
+    }
+    points.push([end, running]);
+    chart.setAttribute('aria-label', 'Saldoutvikling fra ' + dateFormat.format(start) + ' til ' + dateFormat.format(end) + '. Fra ' + money(opening) + ' til ' + money(running) + '.');
+    const width = chart.clientWidth;
+    const height = chart.clientHeight;
+    const ratio = window.devicePixelRatio || 1;
+    chart.width = width * ratio;
+    chart.height = height * ratio;
+    context.scale(ratio, ratio);
+    const ceiling = Math.max(2000, Math.ceil(Math.max(...points.map(point => point[1])) / 2000) * 2000);
+    const left = 48;
+    const right = width - 8;
+    const bottom = height - 27;
+    const top = 14;
+    const x = date => left + (date - start) / Math.max(86400000, end - start) * (right - left);
+    const y = amount => bottom - amount / ceiling * (bottom - top);
+    context.font = '12px "Geist Mono", monospace';
+    context.fillStyle = '#ddc9df';
+    context.strokeStyle = '#efb8d32b';
+    for (const value of [0, ceiling / 2, ceiling]) {
+      context.textAlign = 'right';
+      context.fillText(formatter.format(value), left - 8, y(value) + 4);
+      context.beginPath();
+      context.moveTo(left, y(value));
+      context.lineTo(right, y(value));
+      context.stroke();
+    }
+    context.font = '12px Geist, system-ui';
+    [start, Math.round((start + end) / 2), end].forEach((date, index) => {
+      context.textAlign = ['left', 'center', 'right'][index];
+      context.fillText((end - start > 200 * 86400000 ? axisFormat : dateFormat).format(date), x(date), height - 4);
+    });
+    const trace = () => {
+      context.beginPath();
+      context.moveTo(x(start), y(opening));
+      for (const [date, amount] of points) context.lineTo(x(date), y(amount));
+    };
+    trace();
+    context.lineTo(right, bottom);
+    context.lineTo(left, bottom);
+    const fill = context.createLinearGradient(0, top, 0, bottom);
+    fill.addColorStop(0, '#dc887e45');
+    fill.addColorStop(1, '#dc887e04');
+    context.fillStyle = fill;
+    context.fill();
+    trace();
+    context.strokeStyle = '#ffad96';
+    context.lineWidth = 2.5;
+    context.lineJoin = 'round';
     context.stroke();
-  }
-  context.font = '12px Geist, system-ui';
-  [start, Math.round((start + end) / 2), end].forEach((date, index) => {
-    context.textAlign = ['left', 'center', 'right'][index];
-    context.fillText((end - start > 200 * 86400000 ? axisFormat : dateFormat).format(date), x(date), height - 4);
-  });
-  const trace = () => {
     context.beginPath();
-    context.moveTo(x(start), y(opening));
-    for (const [date, amount] of points) context.lineTo(x(date), y(amount));
-  };
-  trace();
-  context.lineTo(right, bottom);
-  context.lineTo(left, bottom);
-  const fill = context.createLinearGradient(0, top, 0, bottom);
-  fill.addColorStop(0, '#dc887e45');
-  fill.addColorStop(1, '#dc887e04');
-  context.fillStyle = fill;
-  context.fill();
-  trace();
-  context.strokeStyle = '#ffad96';
-  context.lineWidth = 2.5;
-  context.lineJoin = 'round';
-  context.stroke();
-  context.beginPath();
-  context.arc(right, y(running), 4, 0, 2 * Math.PI);
-  context.fillStyle = '#ffad96';
-  context.fill();
-}
-const buttons = [...document.querySelectorAll('[data-months]')];
-for (const button of buttons) {
-  button.addEventListener('click', () => {
-    months = Number(button.dataset.months);
-    button.parentElement.style.setProperty('--selected', buttons.indexOf(button));
-    for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
-    drawChart();
+    context.arc(right, y(running), 4, 0, 2 * Math.PI);
+    context.fillStyle = '#ffad96';
+    context.fill();
+  }
+  const buttons = [...document.querySelectorAll('[data-months]')];
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      months = Number(button.dataset.months);
+      button.parentElement.style.setProperty('--selected', buttons.indexOf(button));
+      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+      drawChart();
+    });
+  }
+  new ResizeObserver(drawChart).observe(chart);
+  document.fonts.load('12px "Geist Mono"').then(() => document.fonts.load('12px Geist')).then(drawChart, drawChart);
+  const copyStatus = byId('copy-status');
+  let copyTimer;
+  byId('copy-link').addEventListener('click', async () => {
+    const url = new URL(location.href);
+    url.hash = '';
+    try {
+      await navigator.clipboard.writeText(url.href);
+      clearTimeout(copyTimer);
+      copyStatus.textContent = 'Lenke kopiert';
+      copyTimer = setTimeout(() => { copyStatus.textContent = ''; }, 2400);
+    } catch {
+      window.prompt('Kopier lenken til siden', url.href);
+    }
   });
 }
-new ResizeObserver(drawChart).observe(chart);
-document.fonts.load('12px "Geist Mono"').then(() => document.fonts.load('12px Geist')).then(drawChart, drawChart);
-const copyStatus = byId('copy-status');
-let copyTimer;
-byId('copy-link').addEventListener('click', async () => {
-  const url = new URL(location.href);
-  url.hash = '';
-  try {
-    await navigator.clipboard.writeText(url.href);
-    clearTimeout(copyTimer);
-    copyStatus.textContent = 'Lenke kopiert';
-    copyTimer = setTimeout(() => { copyStatus.textContent = ''; }, 2400);
-  } catch {
-    window.prompt('Kopier lenken til siden', url.href);
-  }
-});
 </script>
 </html>

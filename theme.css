@@ -25,3 +25,15 @@ a:focus-visible,button:focus-visible{text-decoration:underline;text-underline-of
 #history .history-year:first-child{padding-top:4px}
 #history .history-year+li{border-top:0}
 .history-year h3{margin:0;font-size:.85rem;font-weight:500;color:#ddc9df}
+
+[hidden]{display:none!important}
+.bank-access{width:min(calc(100% - 32px),360px);margin:0 auto}
+.bank-access form{display:grid;gap:16px;margin:32px 0 0;padding:24px;border:1px solid #efb8d359;border-radius:24px;background:#1b142bd9}
+.bank-access h1{margin:0}
+.bank-access label{display:grid;gap:6px}
+.bank-access input{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;color:inherit;background:#251733;border:1px solid #a487a5;border-radius:10px}
+.bank-access input:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
+.bank-access button{min-height:44px;padding:8px 16px;border-radius:100px;background:#ffc1ac;color:#27162a;font:inherit;font-weight:600}
+.bank-access button:disabled{opacity:.65}
+#bank-logout{display:block;margin-left:auto}
+#bank-status:empty{display:none}
