@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="8">
+<html lang="nb" data-app-version="9">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -50,7 +50,7 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <link rel="icon" href="icon-192.png?v=pandomark" type="image/png" sizes="192x192">
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
-<link rel="stylesheet" href="theme.css?v=home-screen-tip">
+<link rel="stylesheet" href="theme.css?v=child-transaction-editor">
 <header><a class="brand" href="./index.html" aria-label="PandoBank admin"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</a><span class="child-share"><button type="button" id="copy-link" disabled aria-label="Kopier lenke til siden til Lavrans" title="Kopier lenke">Lavrans</button><span id="copy-status" role="status"></span></span></header>
 <section class="bank-access">
   <p id="bank-status" role="status"></p>
@@ -83,6 +83,24 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
   </div>
 </dialog>
 </main>
+<dialog class="transaction-sheet" id="transaction-sheet" aria-labelledby="sheet-title">
+<div class="sheet-heading"><h2 id="sheet-title">Utlån</h2><button type="button" id="close-sheet" aria-label="Lukk"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+<form id="transaction-form">
+<fieldset class="person-picker"><legend>Person</legend><div class="person-options" id="person-options"></div></fieldset>
+<fieldset class="person-picker"><legend>Hva vil du registrere?</legend><div class="person-options type-options">
+<label class="person-option"><input type="radio" name="type" value="loan" required><span>Utlån</span></label>
+<label class="person-option"><input type="radio" name="type" value="payment" required><span>Tilbakebetaling</span></label>
+</div></fieldset>
+<label>Beløp (kr)<input name="amount" type="text" inputmode="decimal" required></label>
+<label><span id="reason-label">Låneårsak</span><textarea name="note" rows="2" maxlength="240"></textarea></label>
+<label>Dato<input name="date" type="date" required></label>
+<p class="form-error" id="form-error" role="alert" hidden></p>
+<div class="sheet-actions">
+<button class="delete" type="button" id="delete-transaction" hidden>Slett</button>
+<button class="save" type="submit">Lagre</button>
+</div>
+</form>
+</dialog>
 <script>
 if (location.protocol === 'file:') {
   const status = document.getElementById('bank-status');
@@ -95,7 +113,8 @@ if (location.protocol === 'file:') {
 }
 </script>
 <script type="module">
-import { openSharedBank } from './bank.js?v=login-retry';
+import { openSharedBank, sortTransactions } from './bank.js?v=child-transaction-editor';
+import { createTransactionEditor } from './transaction-editor.js?v=child-transaction-editor';
 
 const repayment = document.getElementById('repayment-dialog');
 document.getElementById('open-repayment').addEventListener('click', () => repayment.showModal());
@@ -108,9 +127,33 @@ repayment.addEventListener('click', event => {
   }
 });
 
-openSharedBank("Lavrans", render);
+const account = "Lavrans";
+let chartObserver;
+let copyTimer;
 
-function render(transactions) {
+openSharedBank(account, (rows, client) => {
+  if (!client) {
+    render(rows);
+    return;
+  }
+
+  let transactions = rows;
+  const edit = createTransactionEditor({
+    fixedChild: account,
+    getClient: () => client,
+    onSave(saved) {
+      transactions = sortTransactions([...transactions.filter(row => row.id !== saved.id), saved]);
+      render(transactions, edit);
+    },
+    onDelete(id) {
+      transactions = transactions.filter(row => row.id !== id);
+      render(transactions, edit);
+    }
+  });
+  render(transactions, edit);
+});
+
+function render(transactions, edit) {
   const end = new Date().setUTCHours(0, 0, 0, 0);
   const formatter = new Intl.NumberFormat('nb-NO', {maximumFractionDigits: 2});
   const money = value => formatter.format(value) + ' kr';
@@ -125,6 +168,7 @@ function render(transactions) {
   byId('borrowed').textContent = money(borrowed);
   byId('paid').textContent = money(paid);
 
+  byId('history').replaceChildren();
   let previousYear;
   for (const item of [...transactions].reverse()) {
     const year = item.date?.slice(0, 4) ?? 'Ukjent år';
@@ -153,12 +197,20 @@ function render(transactions) {
     const date = row.querySelector('time');
     if (item.date) date.dateTime = item.date;
     date.textContent = item.date ? historyDateFormat.format(Date.parse(item.date)) : 'Ukjent dato';
+    if (edit) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'history-edit';
+      button.setAttribute('aria-label', 'Rediger ' + heading.textContent + ', ' + amount.textContent + ', ' + date.textContent);
+      button.addEventListener('click', () => edit(item));
+      row.append(button);
+    }
     byId('history').append(row);
   }
 
   const chart = byId('chart');
   const context = chart.getContext('2d');
-  let months = 12;
+  let months = Number(document.querySelector('[data-months][aria-pressed="true"]').dataset.months);
   function drawChart() {
     const startDate = new Date(end);
     startDate.setUTCMonth(startDate.getUTCMonth() - months);
@@ -227,19 +279,23 @@ function render(transactions) {
   }
   const buttons = [...document.querySelectorAll('[data-months]')];
   for (const button of buttons) {
-    button.addEventListener('click', () => {
+    button.onclick = () => {
       months = Number(button.dataset.months);
       button.parentElement.style.setProperty('--selected', buttons.indexOf(button));
       for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
       drawChart();
-    });
+    };
   }
-  new ResizeObserver(drawChart).observe(chart);
+  chartObserver?.disconnect();
+  if (window.ResizeObserver) {
+    chartObserver = new ResizeObserver(drawChart);
+    chartObserver.observe(chart);
+  }
+  drawChart();
   document.fonts.load('12px "Geist Mono"').then(() => document.fonts.load('12px Geist')).then(drawChart, drawChart);
   const copyStatus = byId('copy-status');
   byId('copy-link').disabled = false;
-  let copyTimer;
-  byId('copy-link').addEventListener('click', async () => {
+  byId('copy-link').onclick = async () => {
     const url = new URL(location.href);
     try {
       await navigator.clipboard.writeText(url.href);
@@ -249,7 +305,7 @@ function render(transactions) {
     } catch {
       window.prompt('Kopier lenken til siden', url.href);
     }
-  });
+  };
 }
 </script>
 <script src="child-install.js?v=home-screen-copy" defer></script>

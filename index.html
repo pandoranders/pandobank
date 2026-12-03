@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="8">
+<html lang="nb" data-app-version="9">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -58,48 +58,15 @@ body{padding-top:env(safe-area-inset-top,0px);padding-inline:env(safe-area-inset
 .admin-actions,#bank-logout{position:fixed;z-index:2;bottom:max(16px,env(safe-area-inset-bottom))}
 .admin-actions{right:max(16px,calc((100% - var(--content-max-width))/2),env(safe-area-inset-right))}
 #bank-logout{left:max(16px,calc((100% - var(--content-max-width))/2),env(safe-area-inset-left))}
-.admin-actions button,#bank-logout,.transaction-sheet .save{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--admin-action);color:#27162a;padding:12px 16px;font-weight:600;border-radius:100px}
-.transaction-sheet{color-scheme:light;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,540px);max-width:none;max-height:calc(100% - 16px);box-sizing:border-box;border:0;border-radius:28px 28px 0 0;background:white;color:#24172b;padding:20px 24px max(24px,env(safe-area-inset-bottom));overflow:auto}
-.transaction-sheet[open]{animation:slide-up 240ms ease-out}
-.transaction-sheet::backdrop{background:#100b19a0}
-@keyframes slide-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.transaction-sheet[open]{animation:none}}
-.sheet-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.sheet-heading h2{color:inherit}
-.sheet-heading button{display:grid;place-items:center;color:inherit;background:transparent;width:40px;height:40px;padding:0}
-.transaction-sheet form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.transaction-sheet label{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:6px;font-size:.9rem;font-weight:500}
-.transaction-sheet input,.transaction-sheet select,.transaction-sheet textarea{width:100%;font:inherit;padding:11px 12px;color:#24172b;background:#fff;border:1px solid #948799;border-radius:12px}
-.transaction-sheet input[type="date"]{display:block;min-width:0;max-width:100%}
-.transaction-sheet input[type="date"]::-webkit-date-and-time-value{text-align:left}
-.transaction-sheet textarea{resize:vertical}
-.transaction-sheet .form-error{color:#8e2538;margin:0;font-size:.88rem}
-.person-picker{min-width:0;margin:0;padding:0;border:0}
-.person-picker legend{margin-bottom:6px;font-size:.9rem;font-weight:500}
-.person-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:3px;border:1px solid #948799;border-radius:100px}
-.transaction-sheet .person-option{position:relative;display:grid;place-items:center;min-width:0;cursor:pointer}
-.person-option input[type="radio"]{position:absolute;opacity:0;width:1px;height:1px}
-.person-option span{width:100%;padding:8px 3px;text-align:center;border-radius:100px}
-.person-option input:checked+span{background:var(--admin-action);color:#27162a}
-:root[data-keyboard] .person-option input:focus-visible+span{text-decoration:underline;text-underline-offset:.2em}
-
-.type-options{grid-template-columns:repeat(2,minmax(0,1fr))}
-#history li{position:relative}
-.history-edit{position:absolute;inset:0;width:100%;border-radius:0;color:inherit}
-.history-edit:hover,:root[data-keyboard] .history-edit:focus-visible{background:#efb8d312}
+.admin-actions button,#bank-logout{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--admin-action);color:#27162a;padding:12px 16px;font-weight:600;border-radius:100px}
 </style>
 <meta name="theme-color" content="#251733">
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
 <link rel="manifest" href="manifest.webmanifest?v=pandomark">
-<link rel="stylesheet" href="theme.css?v=home-screen-tip">
+<link rel="stylesheet" href="theme.css?v=child-transaction-editor">
 <style>
 :root{--admin-action:#ffc1ac}
-:root[data-keyboard] .transaction-sheet .save:focus-visible{background:var(--admin-action)}
-.sheet-actions{display:flex;gap:8px}
-.sheet-actions .save{min-width:96px;margin-inline-start:auto}
-.sheet-actions .delete{min-height:44px;color:#8e2538;background:#fff1f2;font-weight:600;padding:8px 16px}
-.sheet-actions button:disabled{opacity:.55}
 :root[data-keyboard] #bank-logout:focus-visible{background:#68445f;color:#fff}
 @media(max-width:600px){
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
@@ -181,7 +148,8 @@ if (location.protocol === 'file:') {
 }
 </script>
 <script type="module">
-import { deleteTransaction, openBank, saveTransaction, sortTransactions } from './bank.js?v=mobile-login-2';
+import { openBank, sortTransactions } from './bank.js?v=child-transaction-editor';
+import { createTransactionEditor, today } from './transaction-editor.js?v=child-transaction-editor';
 const children = [
   { name: 'Ebba', page: 'eb-554484.html' },
   { name: 'Lavrans', page: 'la-942050.html' },
@@ -351,153 +319,25 @@ for (const button of buttons) {
     drawChart();
   });
 }
-const sheet = byId('transaction-sheet');
-const form = byId('transaction-form');
-const amountInput = form.elements.amount;
-amountInput.addEventListener('input', () => {
-  const value = amountInput.value;
-  const caret = amountInput.selectionStart;
-  const raw = value.replace(/\s/g, '');
-  if (!/^\d*(?:[,.]\d*)?$/.test(raw)) return;
-  const formatted = raw.replace(/^\d+/, digits => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
-  if (formatted === value) return;
-
-  const charactersBeforeCaret = value.slice(0, caret).replace(/\s/g, '').length;
-  let position = 0;
-  let characters = 0;
-  while (position < formatted.length && characters < charactersBeforeCaret) {
-    if (formatted[position] !== ' ') characters++;
-    position++;
-  }
-  amountInput.value = formatted;
-  amountInput.setSelectionRange(position, position);
-});
-const error = byId('form-error');
-const personOptions = byId('person-options');
-for (const child of children) {
-  const label = document.createElement('label');
-  label.className = 'person-option';
-  const radio = document.createElement('input');
-  radio.type = 'radio';
-  radio.name = 'person';
-  radio.value = child.name;
-  radio.required = true;
-  const name = document.createElement('span');
-  name.textContent = child.name;
-  label.append(radio, name);
-  personOptions.append(label);
-}
-
-let editing = null;
-let saving = false;
-let newTransactionId;
-const saveButton = form.querySelector('[type="submit"]');
-const deleteButton = byId('delete-transaction');
-function setSaving(pending) {
-  saving = pending;
-  saveButton.disabled = pending;
-  deleteButton.disabled = pending;
-}
-
-function finishTransaction() {
+function refreshTransactions() {
   renderTotals();
   renderHistory();
   drawChart();
-  sheet.close();
 }
-function today() {
-  const date = new Date();
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0')
-  ].join('-');
-}
-function updateTransactionType() {
-  const loan = form.elements.type.value === 'loan';
-  form.elements.note.required = loan;
-  byId('reason-label').textContent = loan ? 'Låneårsak' : 'Notat (valgfritt)';
-}
-function openTransaction(item = null) {
-  editing = item;
-  deleteButton.hidden = !item;
-  newTransactionId = item ? null : crypto.randomUUID();
-  form.reset();
-  form.elements.date.max = today();
-  form.elements.date.required = !item || Boolean(item.date);
-  form.elements.date.value = item ? (item.date ?? '') : today();
-  if (item) {
-    form.elements.type.value = item.amount < 0 ? 'payment' : 'loan';
-    form.elements.person.value = item.child;
-    amountInput.value = formatter.format(Math.abs(item.amount));
-    form.elements.note.value = item.note;
-  }
-  byId('sheet-title').textContent = !item ? 'Ny transaksjon' :
-    (item.amount < 0 ? 'Rediger tilbakebetaling' : 'Rediger utlån');
-  updateTransactionType();
-  error.hidden = true;
-  sheet.showModal();
-}
-byId('new-transaction').addEventListener('click', () => openTransaction());
-for (const option of form.elements.type) option.addEventListener('change', updateTransactionType);
-
-byId('close-sheet').addEventListener('click', () => { if (!saving) sheet.close(); });
-sheet.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
-
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (saving) return;
-  const value = form.elements.amount.value.trim().replace(/\s/g, '').replace(',', '.');
-  const amount = Number(value);
-  const note = form.elements.note.value.trim();
-  const transactionType = form.elements.type.value;
-  error.hidden = false;
-  if (!/^\d+(?:\.\d{1,2})?$/.test(value) || amount <= 0 || amount >= 1e12) {
-    error.textContent = 'Skriv inn et beløp over 0 kr med opptil to desimaler.';
-    return;
-  }
-  if (transactionType === 'loan' && !note) {
-    error.textContent = 'Skriv inn en låneårsak.';
-    return;
-  }
-  const item = {
-    child: form.elements.person.value,
-    date: form.elements.date.value || null,
-    note,
-    amount: transactionType === 'loan' ? amount : -amount
-  };
-  setSaving(true);
-  try {
-    const saved = await saveTransaction(bankClient, editing?.id ?? newTransactionId, item, Boolean(editing));
+const openTransaction = createTransactionEditor({
+  children,
+  getClient: () => bankClient,
+  onSave(saved) {
     transactions = sortTransactions([...transactions.filter(row => row.id !== saved.id), saved]);
-  } catch {
-    error.textContent = 'Kunne ikke bekrefte lagringen. Sjekk historikken eller prøv igjen.';
-    return;
-  } finally {
-    setSaving(false);
-  }
-  if (filter.value && filter.value !== item.child) filter.value = item.child;
-  finishTransaction();
-});
-deleteButton.addEventListener('click', async () => {
-  if (saving || !editing) return;
-  const { id, child, amount } = editing;
-  if (!window.confirm('Slette transaksjonen for ' + child + ' på ' + money(Math.abs(amount)) + '?')) return;
-
-  error.hidden = true;
-  setSaving(true);
-  try {
-    await deleteTransaction(bankClient, id);
+    if (filter.value && filter.value !== saved.child) filter.value = saved.child;
+    refreshTransactions();
+  },
+  onDelete(id) {
     transactions = transactions.filter(row => row.id !== id);
-  } catch {
-    error.textContent = 'Kunne ikke bekrefte slettingen. Last inn siden på nytt og sjekk historikken.';
-    error.hidden = false;
-    return;
-  } finally {
-    setSaving(false);
+    refreshTransactions();
   }
-  finishTransaction();
 });
+byId('new-transaction').addEventListener('click', () => openTransaction());
 async function loadChildLinks(client) {
   const { data, error } = await client.from('pandobank_share_links').select('account,token');
   if (error || !data.length) {

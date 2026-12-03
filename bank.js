@@ -45,6 +45,21 @@ export async function openSharedBank(account, render) {
       status.textContent = missingLink;
       return;
     }
+    const adminClient = await getSharedPageAdmin();
+    if (adminClient) {
+      let adminRows;
+      try {
+        adminRows = await loadTransactions(adminClient, account);
+      } catch {
+        // Keep the shared view available if the admin query fails.
+      }
+      if (adminRows) {
+        document.querySelector('main').hidden = false;
+        render(adminRows, adminClient);
+        status.textContent = '';
+        return;
+      }
+    }
     const rows = [];
     let after = 0;
     while (true) {
@@ -61,6 +76,23 @@ export async function openSharedBank(account, render) {
   } catch {
     document.querySelector('main').hidden = true;
     status.textContent = 'Kunne ikke åpne låneoversikten. Prøv igjen om litt.';
+  }
+}
+
+async function getSharedPageAdmin() {
+  try {
+    const client = await connectBank({ detectSessionInUrl: false });
+    const { data, error } = await client.auth.getSession();
+    if (error || !data.session) return null;
+    const { data: access, error: accessError } = await client.from('pandobank_access')
+      .select('role').eq('user_id', data.session.user.id).maybeSingle();
+    if (accessError || access?.role !== 'admin') return null;
+    client.auth.onAuthStateChange(event => {
+      if (event === 'SIGNED_OUT') window.location.reload();
+    });
+    return client;
+  } catch {
+    return null;
   }
 }
 
@@ -85,9 +117,10 @@ async function loadTransactions(client, account) {
   }
 }
 
-export async function saveTransaction(client, id, item, isEdit) {
+export async function saveTransaction(client, id, item, isEdit, fixedChild = null) {
   const table = client.from('pandobank_transactions');
-  const query = isEdit ? table.update(item).eq('id', id) : table.insert({ id, ...item });
+  let query = isEdit ? table.update(item).eq('id', id) : table.insert({ id, ...item });
+  if (fixedChild) query = query.eq('child', fixedChild);
   const { data, error } = await query.select(fields).single();
   if (!isEdit && error?.code === '23505') {
     const { data: existing } = await table.select(fields).eq('id', id).maybeSingle();
@@ -99,9 +132,10 @@ export async function saveTransaction(client, id, item, isEdit) {
   return data;
 }
 
-export async function deleteTransaction(client, id) {
-  const { error } = await client.from('pandobank_transactions')
-    .delete().eq('id', id).select('id').single();
+export async function deleteTransaction(client, id, fixedChild = null) {
+  let query = client.from('pandobank_transactions').delete().eq('id', id);
+  if (fixedChild) query = query.eq('child', fixedChild);
+  const { error } = await query.select('id').single();
   if (error) throw error;
 }
 
