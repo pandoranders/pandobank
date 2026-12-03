@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="24" fill="#251733"/>
-  <path fill="#ffc1ac" fill-rule="evenodd" d="M40 31h28a22 22 0 0 1 0 44H53v22H40zm13 13v18h15a9 9 0 0 0 0-18z"/>
+  <defs>
+    <linearGradient id="background">
+      <stop stop-color="#1c1531"/>
+      <stop offset="1" stop-color="#271632"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#background)"/>
+  <path transform="translate(36 36) scale(.56)" fill="#df8e81" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/>
 </svg>
