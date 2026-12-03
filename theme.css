@@ -6,7 +6,8 @@ header,h1,h2,.balance span,dt,.muted,time,button,p{color:#ddc9df}
 .balance{color:#f9edf6}
 .hero,li+li{border-color:#efb8d32b}
 .periods{background:#1b142bd9;border-color:#efb8d359}
-.periods::before{background:linear-gradient(#a25864,#754253)}
+.periods::before{background:#ffc1ac}
+.periods button[aria-pressed="true"]{color:#27162a}
 .icon{color:#ff846f}
 .payment .icon{color:#edd5ff}
 main a{color:#ffc1ac}
