@@ -7,7 +7,7 @@
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;600&display=swap");
 body{font-family:Geist,system-ui,sans-serif}
-header .brand{font-weight:600}
+header .brand{font-weight:600;text-decoration:none}
 main h1,main h2{font-weight:500;letter-spacing:-.025em}
 main .balance,main dd,main .amount strong,main .money{font-family:"Geist Mono",monospace}
 main .balance{font-weight:400;letter-spacing:-.06em}
@@ -50,7 +50,7 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
 <link rel="stylesheet" href="theme.css?v=period-active">
-<header><div class="brand"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</div><span class="child-share"><button type="button" id="copy-link" disabled aria-label="Kopier lenke til siden til Ebba" title="Kopier lenke">Ebba</button><span id="copy-status" role="status"></span></span></header>
+<header><a class="brand" href="./index.html" aria-label="PandoBank admin"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</a><span class="child-share"><button type="button" id="copy-link" disabled aria-label="Kopier lenke til siden til Ebba" title="Kopier lenke">Ebba</button><span id="copy-status" role="status"></span></span></header>
 <section class="bank-access">
   <p id="bank-status" role="status"></p>
 </section>
