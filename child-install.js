@@ -48,7 +48,7 @@ function offerHomeScreenInstall(pathname) {
   tip.setAttribute('aria-labelledby', 'home-screen-title');
   tip.innerHTML = '<h2 id="home-screen-title">Legg PandoBank på hjemskjermen</h2><p></p><div class="app-update-actions"><button type="button">Allerede lagt til</button><button type="button" class="app-update-primary">Lukk</button></div>';
   const instructions = tip.querySelector('p');
-  instructions.innerHTML = '<strong>iPhone</strong><br>Åpne lenken i Safari. Trykk på <strong>Del-ikonet</strong> (firkanten med pil opp), bla ned og velg <strong>Legg til på Hjem-skjerm</strong> (Add to Home Screen). Trykk på <strong>Legg til</strong>.';
+  instructions.innerHTML = 'Åpne lenken i nettleseren. Trykk på <strong>Del-ikonet</strong> (firkanten med pil opp), bla ned og velg <strong>Legg til på Hjem-skjerm</strong> (Add to Home Screen). Trykk på <strong>Legg til</strong>.';
   if (/Android/i.test(navigator.userAgent)) {
     const android = document.createElement('p');
     android.innerHTML = '<strong>Android</strong><br>Åpne Chrome-menyen og velg <strong>Installer app</strong> eller <strong>Legg til på startskjermen</strong>.';
