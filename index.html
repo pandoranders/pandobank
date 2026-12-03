@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="nb">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Admin · PandoBank</title>
 <style>
@@ -54,7 +54,7 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 .history-controls h2{margin:0}
 .history-controls select{font:inherit;font-size:.85rem;color:#ddc9df;background:#251733;border:1px solid #efb8d359;border-radius:12px;padding:8px}
 .demo-note{margin-bottom:12px}
-body{padding-bottom:88px}
+body{padding-top:env(safe-area-inset-top,0px);padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);padding-bottom:88px}
 .admin-actions,#bank-logout{position:fixed;z-index:2;bottom:max(16px,env(safe-area-inset-bottom))}
 .admin-actions{right:max(16px,calc((100% - var(--content-max-width))/2),env(safe-area-inset-right))}
 #bank-logout{left:max(16px,calc((100% - var(--content-max-width))/2),env(safe-area-inset-left))}
@@ -67,9 +67,11 @@ body{padding-bottom:88px}
 .sheet-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .sheet-heading h2{color:inherit}
 .sheet-heading button{display:grid;place-items:center;color:inherit;background:transparent;width:40px;height:40px;padding:0}
-.transaction-sheet form{display:grid;gap:14px}
-.transaction-sheet label{display:grid;gap:6px;font-size:.9rem;font-weight:500}
+.transaction-sheet form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.transaction-sheet label{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:6px;font-size:.9rem;font-weight:500}
 .transaction-sheet input,.transaction-sheet select,.transaction-sheet textarea{width:100%;font:inherit;padding:11px 12px;color:#24172b;background:#fff;border:1px solid #948799;border-radius:12px}
+.transaction-sheet input[type="date"]{display:block;min-width:0;max-width:100%}
+.transaction-sheet input[type="date"]::-webkit-date-and-time-value{text-align:left}
 .transaction-sheet textarea{resize:vertical}
 .transaction-sheet .form-error{color:#8e2538;margin:0;font-size:.88rem}
 .person-picker{min-width:0;margin:0;padding:0;border:0}
@@ -102,6 +104,8 @@ body{padding-bottom:88px}
 .sheet-actions button:disabled{opacity:.55}
 :root[data-keyboard] #bank-logout:focus-visible{background:#68445f;color:#fff}
 @media(max-width:600px){
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .admin-actions,#bank-logout{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
   .hero .balance{margin-bottom:54px}
   .hero .admin-totals{margin-bottom:64px}
 }
