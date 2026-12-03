@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="nb" data-app-version="1">
+<html lang="nb" data-app-version="2">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Elias sin låneoversikt · PandoBank</title>
 <style>
@@ -50,7 +50,7 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <link rel="icon" href="icon-192.png?v=pandomark" type="image/png" sizes="192x192">
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
-<link rel="stylesheet" href="theme.css?v=app-update">
+<link rel="stylesheet" href="theme.css?v=vipps">
 <header><a class="brand" href="./index.html" aria-label="PandoBank admin"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</a><span class="child-share"><button type="button" id="copy-link" disabled aria-label="Kopier lenke til siden til Elias" title="Kopier lenke">Elias</button><span id="copy-status" role="status"></span></span></header>
 <section class="bank-access">
   <p id="bank-status" role="status"></p>
@@ -74,6 +74,7 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <h2 id="history-label">Historikk</h2>
 <ul class="surface" id="history"></ul>
 </section>
+<a class="repayment-fab" href="vipps://">Betal ned på lånet</a>
 </main>
 <script>
 if (location.protocol === 'file:') {
