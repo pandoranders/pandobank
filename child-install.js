@@ -50,7 +50,7 @@ function offerHomeScreenInstall(pathname) {
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   tip.querySelector('p').textContent = ios
-    ? 'Åpne denne lenken i Safari. Trykk på Del, velg «Legg til på Hjem-skjerm» og trykk på «Legg til». Slå på «Åpne som nettapp» hvis du får valget.'
+    ? 'Åpne delingslenken i Safari. Trykk på Del-ikonet (firkanten med pil opp). Bla ned og velg «Legg til på Hjem-skjerm» («Add to Home Screen»). Slå på «Åpne som nettapp» hvis valget vises, og trykk på «Legg til».'
     : 'Åpne nettlesermenyen og velg «Installer app» eller «Legg til på startskjermen». Åpne deretter PandoBank fra ikonet på hjemskjermen.';
   document.body.append(tip);
 
