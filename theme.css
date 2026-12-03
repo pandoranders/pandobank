@@ -63,8 +63,10 @@ html{touch-action:pan-x pan-y}
   .hero .admin-totals dd{font-size:clamp(1rem,4.5vw,1.4rem);overflow-wrap:anywhere}
 }
 
-body:has(.repayment-fab){padding-block:env(safe-area-inset-top,0px) calc(92px + env(safe-area-inset-bottom,0px));padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
-.repayment-fab{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 16px;border-radius:100px;background:#ffc1ac;color:#27162a;font-size:.8rem;font-weight:600;text-decoration:none;white-space:nowrap}
+body:has(.child-actions){padding-block:env(safe-area-inset-top,0px) calc(92px + env(safe-area-inset-bottom,0px));padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
+.child-actions{position:fixed;z-index:2;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:8px;pointer-events:none}
+.child-fab{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 12px;border-radius:100px;background:#ffc1ac;color:#27162a;font-size:.8rem;font-weight:600;text-align:center}
+.child-fab img{flex:none}
 main .app-update-actions a.app-update-primary{color:#27162a}
 
 .transaction-sheet .save{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--admin-action,#ffc1ac);color:#27162a;padding:12px 16px;font-weight:600;border-radius:100px}
@@ -104,6 +106,3 @@ main .app-update-actions a.app-update-primary{color:#27162a}
 .transaction-sheet :is(input,select,textarea){font-size:16px}
 .fixed-person{display:block;padding:8px 12px;font-weight:600}
 
-.child-history-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px}
-.child-history-heading h2{margin:0}
-#new-child-transaction{min-height:44px;padding:8px 14px;background:#ffc1ac;color:#27162a;font-weight:600}

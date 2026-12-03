@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="10">
+<html lang="nb" data-app-version="11">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -50,7 +50,7 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <link rel="icon" href="icon-192.png?v=pandomark" type="image/png" sizes="192x192">
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
-<link rel="stylesheet" href="theme.css?v=child-new-transaction">
+<link rel="stylesheet" href="theme.css?v=repayment-actions">
 <header><a class="brand" href="./index.html" aria-label="PandoBank admin"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</a><span class="child-share"><button type="button" id="copy-link" disabled aria-label="Kopier lenke til siden til Ebba" title="Kopier lenke">Ebba</button><span id="copy-status" role="status"></span></span></header>
 <section class="bank-access">
   <p id="bank-status" role="status"></p>
@@ -71,13 +71,13 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <canvas id="chart" role="img" aria-label="Saldoutvikling"></canvas>
 </section>
 <section class="history" aria-labelledby="history-label">
-<div class="child-history-heading">
 <h2 id="history-label">Historikk</h2>
-<button type="button" id="new-child-transaction" aria-haspopup="dialog" hidden>+ Ny transaksjon</button>
-</div>
 <ul class="surface" id="history"></ul>
 </section>
-<button type="button" class="repayment-fab" id="open-repayment" aria-haspopup="dialog">Betal ned på lånet</button>
+<div class="child-actions">
+  <button type="button" class="child-fab" id="new-child-transaction" aria-haspopup="dialog" hidden>+ Ny transaksjon</button>
+  <button type="button" class="child-fab" id="open-repayment" aria-haspopup="dialog"><img src="hand-coins.svg" width="18" height="18" alt="">Betal ned på lånet</button>
+</div>
 <dialog class="app-update" id="repayment-dialog" aria-labelledby="repayment-title">
   <h2 id="repayment-title">Betal ned på lånet og gjør pappadin glad.</h2>
   <div class="app-update-actions">
