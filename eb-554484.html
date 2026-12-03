@@ -46,7 +46,10 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 .history h2{margin-left:0}
 .history ul{padding:0}
 </style>
-<link rel="stylesheet" href="theme.css">
+<meta name="theme-color" content="#251733">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="theme.css?v=keyboard-focus">
 <header><div class="brand"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</div><span class="child-share"><button type="button" id="copy-link" disabled aria-label="Kopier lenke til siden til Ebba" title="Kopier lenke">Ebba</button><span id="copy-status" role="status"></span></span></header>
 <section class="bank-access">
   <p id="bank-status" role="status"></p>
@@ -83,7 +86,7 @@ if (location.protocol === 'file:') {
 }
 </script>
 <script type="module">
-import { openSharedBank } from './bank.js';
+import { openSharedBank } from './bank.js?v=keyboard-focus';
 
 openSharedBank("Ebba", render);
 

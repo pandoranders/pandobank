@@ -11,13 +11,14 @@ header,h1,h2,.balance span,dt,.muted,time,button,p{color:#ddc9df}
 .payment .icon{color:#edd5ff}
 main a{color:#ffc1ac}
 
-:focus-visible{outline:none}
-a:focus-visible,button:focus-visible{text-decoration:underline;text-underline-offset:.2em}
-.periods button:focus-visible,.history-controls select:focus-visible,.admin-actions button:focus-visible{background-color:#68445f;color:#fff}
-.transaction-sheet :is(input,select,textarea):focus-visible{border-color:#6b367a}
-.sheet-heading button:focus-visible{color:#943c62}
-.sheet-heading button:focus-visible svg{stroke-width:3}
-.transaction-sheet .save:focus-visible{text-decoration:underline}
+:focus{outline:none}
+:root[data-keyboard] :focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
+:root[data-keyboard] a:focus-visible,:root[data-keyboard] button:focus-visible{text-decoration:underline;text-underline-offset:.2em}
+:root[data-keyboard] .periods button:focus-visible,:root[data-keyboard] .history-controls select:focus-visible,:root[data-keyboard] .admin-actions button:focus-visible{background-color:#68445f;color:#fff}
+:root[data-keyboard] .transaction-sheet :is(input,select,textarea):focus-visible{border-color:#6b367a}
+:root[data-keyboard] .sheet-heading button:focus-visible{color:#943c62}
+:root[data-keyboard] .sheet-heading button:focus-visible svg{stroke-width:3}
+:root[data-keyboard] .transaction-sheet .save:focus-visible{text-decoration:underline}
 .child-share{position:relative;display:flex;align-items:center;gap:4px}
 .child-share button{min-height:44px;padding:0 8px;font:inherit;color:#ffc1ac;background:transparent}
 #copy-status:not(:empty){position:absolute;right:0;top:100%;white-space:nowrap;color:#f9edf6;background:#35213e;border-radius:8px;padding:6px 10px;z-index:1}
@@ -32,7 +33,7 @@ a:focus-visible,button:focus-visible{text-decoration:underline;text-underline-of
 .bank-access h1{margin:0}
 .bank-access label{display:grid;gap:6px}
 .bank-access input{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;color:inherit;background:#251733;border:1px solid #a487a5;border-radius:10px}
-.bank-access input:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
+:root[data-keyboard] .bank-access input:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
 .bank-access button{min-height:44px;padding:8px 16px;border-radius:100px;background:#ffc1ac;color:#27162a;font:inherit;font-weight:600}
 .bank-access button:disabled{opacity:.65}
 #bank-status:empty{display:none}

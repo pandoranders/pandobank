@@ -1,5 +1,15 @@
 import { supabaseUrl, supabasePublishableKey } from './supabase-config.js';
 
+const keyboardNavigationKeys = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
+document.addEventListener('keydown', event => {
+  if (keyboardNavigationKeys.has(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    document.documentElement.dataset.keyboard = '';
+  }
+}, true);
+document.addEventListener('pointerdown', () => {
+  delete document.documentElement.dataset.keyboard;
+}, true);
+
 const fields = 'id,child,date,note,amount,sequence';
 
 async function connectBank(auth) {

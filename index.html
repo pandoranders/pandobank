@@ -78,24 +78,28 @@ body{padding-bottom:88px}
 .person-option input[type="radio"]{position:absolute;opacity:0;width:1px;height:1px}
 .person-option span{width:100%;padding:8px 3px;text-align:center;border-radius:100px}
 .person-option input:checked+span{background:var(--admin-action);color:#27162a}
-.person-option input:focus-visible+span{text-decoration:underline;text-underline-offset:.2em}
+:root[data-keyboard] .person-option input:focus-visible+span{text-decoration:underline;text-underline-offset:.2em}
 
 .type-options{grid-template-columns:repeat(2,minmax(0,1fr))}
 #history li{position:relative}
 .history-edit{position:absolute;inset:0;width:100%;border-radius:0;color:inherit}
-.history-edit:hover,.history-edit:focus-visible{background:#efb8d312}
+.history-edit:hover,:root[data-keyboard] .history-edit:focus-visible{background:#efb8d312}
 </style>
-<link rel="stylesheet" href="theme.css">
+<meta name="theme-color" content="#251733">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="theme.css?v=keyboard-focus">
 <style>
 :root{--admin-action:#ffc1ac}
 .periods::before{background:var(--admin-action)}
 .periods button[aria-pressed="true"]{color:#27162a}
-.transaction-sheet .save:focus-visible{background:var(--admin-action)}
+:root[data-keyboard] .transaction-sheet .save:focus-visible{background:var(--admin-action)}
 .sheet-actions{display:flex;justify-content:flex-end;gap:8px}
 .sheet-actions .save{min-width:96px}
 .sheet-actions .delete{min-height:44px;color:#8e2538;background:#fff1f2;font-weight:600;padding:8px 16px}
 .sheet-actions button:disabled{opacity:.55}
-#bank-logout:focus-visible{background:#68445f;color:#fff}
+:root[data-keyboard] #bank-logout:focus-visible{background:#68445f;color:#fff}
 @media(max-width:600px){
   .hero .balance{margin-bottom:54px}
   .hero .admin-totals{margin-bottom:64px}
@@ -165,7 +169,7 @@ if (location.protocol === 'file:') {
 }
 </script>
 <script type="module">
-import { deleteTransaction, openBank, saveTransaction, sortTransactions } from './bank.js';
+import { deleteTransaction, openBank, saveTransaction, sortTransactions } from './bank.js?v=keyboard-focus';
 const children = [
   { name: 'Ebba', page: 'eb-554484.html' },
   { name: 'Lavrans', page: 'la-942050.html' },
