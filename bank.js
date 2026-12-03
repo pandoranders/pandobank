@@ -13,8 +13,18 @@ document.addEventListener('pointerdown', () => {
 const fields = 'id,child,date,note,amount,sequence';
 
 async function connectBank(auth) {
-  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
-  return createClient(supabaseUrl, supabasePublishableKey, { auth });
+  let timeout;
+  try {
+    const { createClient } = await Promise.race([
+      import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm'),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(new Error('Supabase client timed out.')), 10000);
+      })
+    ]);
+    return createClient(supabaseUrl, supabasePublishableKey, { auth });
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export async function openSharedBank(account, render) {
@@ -102,10 +112,12 @@ export async function openBank(account, render) {
   const actions = document.querySelector('.admin-actions');
   const logout = document.getElementById('bank-logout');
   const submit = login.querySelector('button');
-  let client;
+  let connection;
+  let signInStarted = false;
   let sessionVersion = 0;
+  delete login.dataset.starting;
 
-  async function load(session) {
+  async function load(client, session) {
     if (!session) {
       status.textContent = '';
       return;
@@ -150,26 +162,31 @@ export async function openBank(account, render) {
     return;
   }
 
-  try {
-    client = await connectBank({ detectSessionInUrl: false });
-  } catch {
-    loadError();
-    return;
+  function getClient() {
+    connection ??= connectBank({ detectSessionInUrl: false }).then(client => {
+      client.auth.onAuthStateChange(event => {
+        if (event === 'SIGNED_OUT') {
+          sessionVersion++;
+          lockPage();
+          window.location.reload();
+        }
+      });
+      return client;
+    }).catch(error => {
+      connection = undefined;
+      throw error;
+    });
+    return connection;
   }
-
-  client.auth.onAuthStateChange(event => {
-    if (event === 'SIGNED_OUT') {
-      sessionVersion++;
-      lockPage();
-      window.location.reload();
-    }
-  });
 
   login.addEventListener('submit', async event => {
     event.preventDefault();
+    if (submit.disabled) return;
+    signInStarted = true;
     submit.disabled = true;
     status.textContent = 'Logger inn …';
     try {
+      const client = await getClient();
       const { data, error } = await client.auth.signInWithPassword({
         email: login.elements.email.value.trim(),
         password: login.elements.password.value
@@ -179,7 +196,7 @@ export async function openBank(account, render) {
         return;
       }
       login.reset();
-      await load(data.session);
+      await load(client, data.session);
     } catch {
       loadError();
     } finally {
@@ -190,6 +207,7 @@ export async function openBank(account, render) {
   logout.addEventListener('click', async () => {
     logout.disabled = true;
     try {
+      const client = await getClient();
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) throw error;
     } catch {
@@ -198,13 +216,16 @@ export async function openBank(account, render) {
     }
   });
 
+  status.textContent = '';
+  submit.disabled = false;
   try {
+    const client = await getClient();
+    if (signInStarted) return;
     const { data, error } = await client.auth.getSession();
+    if (signInStarted) return;
     if (error) throw error;
-    await load(data.session);
+    await load(client, data.session);
   } catch {
-    loadError();
-  } finally {
-    submit.disabled = false;
+    if (!signInStarted) loadError();
   }
 }
