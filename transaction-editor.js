@@ -1,4 +1,4 @@
-import { deleteTransaction, saveTransaction } from './bank.js?v=child-transaction-editor';
+import { deleteTransaction, saveTransaction } from './bank.js?v=child-new-transaction';
 
 export function today() {
   const date = new Date();

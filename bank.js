@@ -120,7 +120,7 @@ async function loadTransactions(client, account) {
 export async function saveTransaction(client, id, item, isEdit, fixedChild = null) {
   const table = client.from('pandobank_transactions');
   let query = isEdit ? table.update(item).eq('id', id) : table.insert({ id, ...item });
-  if (fixedChild) query = query.eq('child', fixedChild);
+  if (isEdit && fixedChild) query = query.eq('child', fixedChild);
   const { data, error } = await query.select(fields).single();
   if (!isEdit && error?.code === '23505') {
     const { data: existing } = await table.select(fields).eq('id', id).maybeSingle();

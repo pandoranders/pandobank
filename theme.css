@@ -103,3 +103,7 @@ main .app-update-actions a.app-update-primary{color:#27162a}
 .sheet-actions button:disabled{opacity:.55}
 .transaction-sheet :is(input,select,textarea){font-size:16px}
 .fixed-person{display:block;padding:8px 12px;font-weight:600}
+
+.child-history-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.child-history-heading h2{margin:0}
+#new-child-transaction{min-height:44px;padding:8px 14px;background:#ffc1ac;color:#27162a;font-weight:600}
