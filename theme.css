@@ -39,6 +39,13 @@ main a{color:#ffc1ac}
 .bank-access button:disabled{opacity:.65}
 #bank-status:empty{display:none}
 
+.app-update{color:#f9edf6;background:#251733;border:1px solid #efb8d359;border-radius:24px;padding:24px;width:min(calc(100% - 32px),360px)}
+.app-update::backdrop{background:#100b19a0}
+.app-update h2{margin:0 0 20px;font-size:1.15rem}
+.app-update-actions{display:flex;justify-content:flex-end;gap:8px}
+.app-update-actions button{min-height:44px;padding:8px 16px}
+.app-update-actions button:last-child{background:#ffc1ac;color:#27162a;font-weight:600}
+
 html{touch-action:pan-x pan-y}
 .bank-access input,.transaction-sheet input,.transaction-sheet select,.transaction-sheet textarea{font-size:16px}
 

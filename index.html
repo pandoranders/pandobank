@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb">
+<html lang="nb" data-app-version="1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -92,7 +92,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-inline:env(safe-area-inset
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
 <link rel="manifest" href="manifest.webmanifest?v=pandomark">
-<link rel="stylesheet" href="theme.css?v=period-active">
+<link rel="stylesheet" href="theme.css?v=app-update">
 <style>
 :root{--admin-action:#ffc1ac}
 :root[data-keyboard] .transaction-sheet .save:focus-visible{background:var(--admin-action)}
@@ -521,4 +521,5 @@ openBank(null, (rows, client) => {
 if (window.ResizeObserver) new ResizeObserver(drawChart).observe(chart);
 if (document.fonts) document.fonts.load('12px "Geist Mono"').then(() => document.fonts.load('12px Geist')).then(drawChart, drawChart);
 </script>
+<script src="app-update.js" defer></script>
 </html>
