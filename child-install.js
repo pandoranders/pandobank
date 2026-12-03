@@ -27,4 +27,58 @@ if (page.protocol === 'https:' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$
   link.rel = 'manifest';
   link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
   document.head.append(link);
+  offerHomeScreenInstall(identity.pathname);
+}
+
+function offerHomeScreenInstall(pathname) {
+  const installedKey = 'pandobank-home-screen:' + pathname;
+  const standalone = window.matchMedia('(display-mode: standalone)');
+  let dismissed = false;
+  let alreadyAdded = false;
+  try {
+    alreadyAdded = localStorage.getItem(installedKey) === '1';
+  } catch {
+    // Display-mode detection still works when storage is unavailable.
+  }
+  if (alreadyAdded || standalone.matches || navigator.standalone === true) return;
+
+  const main = document.querySelector('main');
+  const tip = document.createElement('dialog');
+  tip.className = 'app-update home-screen-tip';
+  tip.setAttribute('aria-labelledby', 'home-screen-title');
+  tip.innerHTML = '<h2 id="home-screen-title">Legg PandoBank på hjemskjermen</h2><p></p><div class="app-update-actions"><button type="button">Allerede lagt til</button><button type="button" class="app-update-primary">Lukk</button></div>';
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  tip.querySelector('p').textContent = ios
+    ? 'Åpne denne lenken i Safari. Trykk på Del, velg «Legg til på Hjem-skjerm» og trykk på «Legg til». Slå på «Åpne som nettapp» hvis du får valget.'
+    : 'Åpne nettlesermenyen og velg «Installer app» eller «Legg til på startskjermen». Åpne deretter PandoBank fra ikonet på hjemskjermen.';
+  document.body.append(tip);
+
+  const [alreadyInstalled, close] = tip.querySelectorAll('button');
+  close.addEventListener('click', () => tip.close());
+  tip.addEventListener('close', () => { dismissed = true; });
+
+  function rememberInstallation() {
+    alreadyAdded = true;
+    try {
+      localStorage.setItem(installedKey, '1');
+    } catch {
+      // The tip still stays dismissed for this visit.
+    }
+    if (tip.open) tip.close();
+  }
+  alreadyInstalled.addEventListener('click', rememberInstallation);
+  window.addEventListener('appinstalled', rememberInstallation);
+
+  function showTip(event) {
+    if (event?.target === tip || alreadyAdded || dismissed || standalone.matches || navigator.standalone === true) return;
+    if (!main.hidden && !document.hidden && !document.querySelector('dialog[open]')) {
+      tip.showModal();
+    }
+  }
+
+  new MutationObserver(() => showTip()).observe(main, { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('visibilitychange', showTip);
+  document.addEventListener('close', showTip, true);
+  showTip();
 }
