@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="3">
+<html lang="nb" data-app-version="4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -100,6 +100,13 @@ import { openSharedBank } from './bank.js?v=login-retry';
 const repayment = document.getElementById('repayment-dialog');
 document.getElementById('open-repayment').addEventListener('click', () => repayment.showModal());
 repayment.querySelector('a').addEventListener('click', () => repayment.close());
+repayment.addEventListener('click', event => {
+  if (event.target !== repayment) return;
+  const { left, right, top, bottom } = repayment.getBoundingClientRect();
+  if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
+    repayment.close();
+  }
+});
 
 openSharedBank("Ebba", render);
 
