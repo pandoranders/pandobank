@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="nb">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <title>Admin · PandoBank</title>
 <style>
@@ -28,9 +28,9 @@ dt,.muted,time{color:#bdb9c6;font-size:.82rem}
 dd{margin:4px 0 0;font-weight:650}
 .chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 h2{font-size:1rem;font-weight:500;letter-spacing:normal;color:#cfccd5}
-.periods{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:0;padding:4px;background:#090909b8;border:1px solid #ffffff24;border-radius:100px}
+.periods{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:0;padding:4px;background:#090909b8;border:1px solid #ffffff24;border-radius:100px}
 button{font:inherit;font-size:.8rem;color:#cfccd5;border:0;border-radius:100px;padding:8px 11px;background:transparent;cursor:pointer}
-.periods::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:100px;background:linear-gradient(#ffffff34,#ffffff12);backdrop-filter:blur(10px);transform:translateX(calc(var(--selected,2)*100%));transition:transform 200ms ease}.periods button{white-space:nowrap}button[aria-pressed=true]{color:#fff}@media(prefers-reduced-motion:reduce){.periods::before{transition:none}}
+.periods::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:100px;background:linear-gradient(#ffffff34,#ffffff12);backdrop-filter:blur(10px);transform:translateX(calc(var(--selected,1)*100%));transition:transform 200ms ease}.periods button{white-space:nowrap}button[aria-pressed=true]{color:#fff}@media(prefers-reduced-motion:reduce){.periods::before{transition:none}}
 canvas{display:block;width:100%;height:200px;margin-top:12px}
 .history{margin-bottom:36px}
 .history h2{margin:0 0 12px 4px}
@@ -54,8 +54,10 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 .history-controls select{font:inherit;font-size:.85rem;color:#ddc9df;background:#251733;border:1px solid #efb8d359;border-radius:12px;padding:8px}
 .demo-note{margin-bottom:12px}
 body{padding-bottom:88px}
-.admin-actions{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px}
-.admin-actions button,.transaction-sheet .save{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--admin-action);color:#27162a;padding:12px 16px;font-weight:600;border-radius:100px}
+.admin-actions,#bank-logout{position:fixed;z-index:2;bottom:max(16px,env(safe-area-inset-bottom))}
+.admin-actions{right:max(16px,env(safe-area-inset-right))}
+#bank-logout{left:max(16px,env(safe-area-inset-left))}
+.admin-actions button,#bank-logout,.transaction-sheet .save{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--admin-action);color:#27162a;padding:12px 16px;font-weight:600;border-radius:100px}
 .transaction-sheet{color-scheme:light;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,540px);max-width:none;max-height:calc(100% - 16px);box-sizing:border-box;border:0;border-radius:28px 28px 0 0;background:white;color:#24172b;padding:20px 24px max(24px,env(safe-area-inset-bottom));overflow:auto}
 .transaction-sheet[open]{animation:slide-up 240ms ease-out}
 .transaction-sheet::backdrop{background:#100b19a0}
@@ -89,6 +91,15 @@ body{padding-bottom:88px}
 .periods::before{background:var(--admin-action)}
 .periods button[aria-pressed="true"]{color:#27162a}
 .transaction-sheet .save:focus-visible{background:var(--admin-action)}
+.sheet-actions{display:flex;justify-content:flex-end;gap:8px}
+.sheet-actions .save{min-width:96px}
+.sheet-actions .delete{min-height:44px;color:#8e2538;background:#fff1f2;font-weight:600;padding:8px 16px}
+.sheet-actions button:disabled{opacity:.55}
+#bank-logout:focus-visible{background:#68445f;color:#fff}
+@media(max-width:600px){
+  .hero .balance{margin-bottom:54px}
+  .hero .admin-totals{margin-bottom:64px}
+}
 </style>
 <header><div class="brand"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</div><span>Admin</span></header>
 <section class="bank-access" aria-label="Innlogging">
@@ -98,8 +109,7 @@ body{padding-bottom:88px}
     <label>Passord <input name="password" type="password" autocomplete="current-password" required></label>
     <button type="submit" disabled>Logg inn</button>
   </form>
-  <button type="button" id="bank-logout" hidden>Logg ut</button>
-  <p id="bank-status" role="status"></p>
+    <p id="bank-status" role="status"></p>
 </section>
 <main hidden>
 <section class="hero surface" aria-labelledby="balance-label">
@@ -110,7 +120,6 @@ body{padding-bottom:88px}
 <div class="chart-head">
 <h2>Samlet utestående</h2>
 <div class="periods" role="group" aria-label="Periode for saldograf">
-<button type="button" data-months="1" aria-pressed="false">1 mnd</button>
 <button type="button" data-months="6" aria-pressed="false">6 mnd</button>
 <button type="button" data-months="12" aria-pressed="true">1 år</button>
 <button type="button" data-months="0" aria-pressed="false">Alt</button>
@@ -123,6 +132,7 @@ body{padding-bottom:88px}
 <ul class="surface" id="history"></ul>
 </section>
 </main>
+<button type="button" id="bank-logout" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m12-9h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>Logg ut</button>
 <div hidden class="admin-actions" aria-label="Registrer transaksjon">
 <button type="button" id="new-transaction"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ny transaksjon</button>
 </div>
@@ -138,7 +148,10 @@ body{padding-bottom:88px}
 <label><span id="reason-label">Låneårsak</span><textarea name="note" rows="2" maxlength="240"></textarea></label>
 <label>Dato<input name="date" type="date" required></label>
 <p class="form-error" id="form-error" role="alert" hidden></p>
+<div class="sheet-actions">
+<button class="delete" type="button" id="delete-transaction" hidden>Slett</button>
 <button class="save" type="submit">Lagre</button>
+</div>
 </form>
 </dialog>
 <script>
@@ -152,7 +165,7 @@ if (location.protocol === 'file:') {
 }
 </script>
 <script type="module">
-import { openBank, saveTransaction, sortTransactions } from './bank.js';
+import { deleteTransaction, openBank, saveTransaction, sortTransactions } from './bank.js';
 const children = [
   { name: 'Ebba', page: 'eb-554484.html' },
   { name: 'Lavrans', page: 'la-942050.html' },
@@ -214,17 +227,21 @@ function renderHistory() {
     if (payment) row.className = 'payment';
     row.innerHTML = '<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=""></path></svg></span><div><strong></strong><p class="muted"></p></div><div class="amount"><strong></strong><time></time></div>';
     row.querySelector('.icon path').setAttribute('d', payment ? 'm12 19-7-7 7-7M19 12H5' : 'M5 12h14m-7-7 7 7-7 7');
-    const [type, amount] = row.querySelectorAll('strong');
-    type.textContent = item.child + ' · ' + (payment ? 'Tilbakebetaling' : 'Utlån');
+    const [heading, amount] = row.querySelectorAll('strong');
+    const type = item.child + ' · ' + (payment ? 'Tilbakebetaling' : 'Utlån');
     amount.textContent = (payment ? '−' : '+') + money(Math.abs(item.amount));
-    row.querySelector('p').textContent = item.note;
+    const note = item.note.trim();
+    heading.textContent = note || type;
+    const detail = row.querySelector('p');
+    detail.textContent = type;
+    detail.hidden = !note;
     const date = row.querySelector('time');
     if (item.date) date.dateTime = item.date;
     date.textContent = item.date ? historyDateFormat.format(Date.parse(item.date)) : 'Ukjent dato';
     const edit = document.createElement('button');
     edit.type = 'button';
     edit.className = 'history-edit';
-    edit.setAttribute('aria-label', 'Rediger ' + type.textContent + ', ' + money(Math.abs(item.amount)) + ', ' + date.textContent);
+    edit.setAttribute('aria-label', 'Rediger ' + (note ? note + ', ' : '') + type + ', ' + money(Math.abs(item.amount)) + ', ' + date.textContent);
     edit.addEventListener('click', () => openTransaction(item));
     row.append(edit);
     history.append(row);
@@ -358,6 +375,20 @@ for (const child of children) {
 let editing = null;
 let saving = false;
 let newTransactionId;
+const saveButton = form.querySelector('[type="submit"]');
+const deleteButton = byId('delete-transaction');
+function setSaving(pending) {
+  saving = pending;
+  saveButton.disabled = pending;
+  deleteButton.disabled = pending;
+}
+
+function finishTransaction() {
+  renderTotals();
+  renderHistory();
+  drawChart();
+  sheet.close();
+}
 function today() {
   const date = new Date();
   return [
@@ -373,6 +404,7 @@ function updateTransactionType() {
 }
 function openTransaction(item = null) {
   editing = item;
+  deleteButton.hidden = !item;
   newTransactionId = item ? null : crypto.randomUUID();
   form.reset();
   form.elements.date.max = today();
@@ -418,9 +450,7 @@ form.addEventListener('submit', async event => {
     note,
     amount: transactionType === 'loan' ? amount : -amount
   };
-  const submit = form.querySelector('[type="submit"]');
-  saving = true;
-  submit.disabled = true;
+  setSaving(true);
   try {
     const saved = await saveTransaction(bankClient, editing?.id ?? newTransactionId, item, Boolean(editing));
     transactions = sortTransactions([...transactions.filter(row => row.id !== saved.id), saved]);
@@ -428,14 +458,29 @@ form.addEventListener('submit', async event => {
     error.textContent = 'Kunne ikke bekrefte lagringen. Sjekk historikken eller prøv igjen.';
     return;
   } finally {
-    saving = false;
-    submit.disabled = false;
+    setSaving(false);
   }
   if (filter.value && filter.value !== item.child) filter.value = item.child;
-  renderTotals();
-  renderHistory();
-  drawChart();
-  sheet.close();
+  finishTransaction();
+});
+deleteButton.addEventListener('click', async () => {
+  if (saving || !editing) return;
+  const { id, child, amount } = editing;
+  if (!window.confirm('Slette transaksjonen for ' + child + ' på ' + money(Math.abs(amount)) + '?')) return;
+
+  error.hidden = true;
+  setSaving(true);
+  try {
+    await deleteTransaction(bankClient, id);
+    transactions = transactions.filter(row => row.id !== id);
+  } catch {
+    error.textContent = 'Kunne ikke bekrefte slettingen. Last inn siden på nytt og sjekk historikken.';
+    error.hidden = false;
+    return;
+  } finally {
+    setSaving(false);
+  }
+  finishTransaction();
 });
 new ResizeObserver(drawChart).observe(chart);
 document.fonts.load('12px "Geist Mono"').then(() => document.fonts.load('12px Geist')).then(drawChart, drawChart);

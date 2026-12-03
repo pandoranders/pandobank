@@ -79,6 +79,12 @@ export async function saveTransaction(client, id, item, isEdit) {
   return data;
 }
 
+export async function deleteTransaction(client, id) {
+  const { error } = await client.from('pandobank_transactions')
+    .delete().eq('id', id).select('id').single();
+  if (error) throw error;
+}
+
 export async function openBank(account, render) {
   const login = document.getElementById('bank-login');
   const status = document.getElementById('bank-status');

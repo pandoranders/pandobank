@@ -35,5 +35,17 @@ a:focus-visible,button:focus-visible{text-decoration:underline;text-underline-of
 .bank-access input:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
 .bank-access button{min-height:44px;padding:8px 16px;border-radius:100px;background:#ffc1ac;color:#27162a;font:inherit;font-weight:600}
 .bank-access button:disabled{opacity:.65}
-#bank-logout{display:block;margin-left:auto}
 #bank-status:empty{display:none}
+
+html{touch-action:pan-x pan-y}
+.bank-access input,.transaction-sheet input,.transaction-sheet select,.transaction-sheet textarea{font-size:16px}
+
+@media(max-width:600px){
+  .hero{padding-top:28px;padding-bottom:44px;margin-bottom:40px}
+  .hero #balance-label{font-size:2rem;line-height:1.15}
+  .hero .balance{font-size:clamp(3.4rem,17vw,6rem);line-height:1.08;overflow-wrap:anywhere;margin:10px 0 36px}
+  .hero dl{margin-bottom:56px}
+  .hero dl dt{font-size:1.05rem}
+  .hero dl dd{font-size:1.3rem}
+  .hero .admin-totals dd{font-size:clamp(1rem,4.5vw,1.4rem);overflow-wrap:anywhere}
+}

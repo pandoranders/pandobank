@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="nb">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <title>Ebbas låneoversikt · PandoBank</title>
 <style>
@@ -28,9 +28,9 @@ dt,.muted,time{color:#bdb9c6;font-size:.82rem}
 dd{margin:4px 0 0;font-weight:650}
 .chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 h2{font-size:1rem;font-weight:500;letter-spacing:normal;color:#cfccd5}
-.periods{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:0;padding:4px;background:#090909b8;border:1px solid #ffffff24;border-radius:100px}
+.periods{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:0;padding:4px;background:#090909b8;border:1px solid #ffffff24;border-radius:100px}
 button{font:inherit;font-size:.8rem;color:#cfccd5;border:0;border-radius:100px;padding:8px 11px;background:transparent;cursor:pointer}
-.periods::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:100px;background:linear-gradient(#ffffff34,#ffffff12);backdrop-filter:blur(10px);transform:translateX(calc(var(--selected,2)*100%));transition:transform 200ms ease}.periods button{white-space:nowrap}button[aria-pressed=true]{color:#fff}@media(prefers-reduced-motion:reduce){.periods::before{transition:none}}
+.periods::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:100px;background:linear-gradient(#ffffff34,#ffffff12);backdrop-filter:blur(10px);transform:translateX(calc(var(--selected,1)*100%));transition:transform 200ms ease}.periods button{white-space:nowrap}button[aria-pressed=true]{color:#fff}@media(prefers-reduced-motion:reduce){.periods::before{transition:none}}
 canvas{display:block;width:100%;height:200px;margin-top:12px}
 .history{margin-bottom:36px}
 .history h2{margin:0 0 12px 4px}
@@ -59,7 +59,6 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <div class="chart-head">
 <h2>Saldoutvikling</h2>
 <div class="periods" role="group" aria-label="Periode for saldograf">
-<button type="button" data-months="1" aria-pressed="false">1 mnd</button>
 <button type="button" data-months="6" aria-pressed="false">6 mnd</button>
 <button type="button" data-months="12" aria-pressed="true">1 år</button>
 <button type="button" data-months="0" aria-pressed="false">Alt</button>
@@ -120,10 +119,14 @@ function render(transactions) {
     if (payment) row.className = 'payment';
     row.innerHTML = '<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=""></path></svg></span><div><strong></strong><p class="muted"></p></div><div class="amount"><strong></strong><time></time></div>';
     row.querySelector('.icon path').setAttribute('d', payment ? 'm12 19-7-7 7-7M19 12H5' : 'M5 12h14m-7-7 7 7-7 7');
-    const [type, amount] = row.querySelectorAll('strong');
-    type.textContent = payment ? 'Tilbakebetaling' : 'Utlån';
+    const [heading, amount] = row.querySelectorAll('strong');
+    const type = payment ? 'Tilbakebetaling' : 'Utlån';
     amount.textContent = (payment ? '−' : '+') + money(Math.abs(item.amount));
-    row.querySelector('p').textContent = item.note;
+    const note = item.note.trim();
+    heading.textContent = note || type;
+    const detail = row.querySelector('p');
+    detail.textContent = type;
+    detail.hidden = !note;
     const date = row.querySelector('time');
     if (item.date) date.dateTime = item.date;
     date.textContent = item.date ? historyDateFormat.format(Date.parse(item.date)) : 'Ukjent dato';
