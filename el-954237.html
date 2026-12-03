@@ -47,15 +47,8 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 .history ul{padding:0}
 </style>
 <link rel="stylesheet" href="theme.css">
-<header><div class="brand"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</div><span class="child-share"><button type="button" id="copy-link" aria-label="Kopier lenke til siden til Elias" title="Kopier lenke">Elias</button><span id="copy-status" role="status"></span></span></header>
-<section class="bank-access" aria-label="Innlogging">
-  <form id="bank-login">
-    <h1>Logg inn</h1>
-    <label>E-post <input name="email" type="email" autocomplete="username" required></label>
-    <label>Passord <input name="password" type="password" autocomplete="current-password" required></label>
-    <button type="submit" disabled>Logg inn</button>
-  </form>
-  <button type="button" id="bank-logout" hidden>Logg ut</button>
+<header><div class="brand"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</div><span class="child-share"><button type="button" id="copy-link" disabled aria-label="Kopier lenke til siden til Elias" title="Kopier lenke">Elias</button><span id="copy-status" role="status"></span></span></header>
+<section class="bank-access">
   <p id="bank-status" role="status"></p>
 </section>
 <main hidden>
@@ -82,17 +75,18 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <script>
 if (location.protocol === 'file:') {
   const status = document.getElementById('bank-status');
-  status.append('For lokal innlogging, åpne ');
+  status.append('For lokal visning, åpne ');
   const preview = document.createElement('a');
   preview.href = 'http://127.0.0.1:8793/el-954237.html';
+  preview.hash = location.hash;
   preview.textContent = 'PandoBank via den lokale webserveren';
   status.append(preview, '.');
 }
 </script>
 <script type="module">
-import { openBank } from './bank.js';
+import { openSharedBank } from './bank.js';
 
-openBank("Elias", render);
+openSharedBank("Elias", render);
 
 function render(transactions) {
   const end = new Date().setUTCHours(0, 0, 0, 0);
@@ -217,10 +211,10 @@ function render(transactions) {
   new ResizeObserver(drawChart).observe(chart);
   document.fonts.load('12px "Geist Mono"').then(() => document.fonts.load('12px Geist')).then(drawChart, drawChart);
   const copyStatus = byId('copy-status');
+  byId('copy-link').disabled = false;
   let copyTimer;
   byId('copy-link').addEventListener('click', async () => {
     const url = new URL(location.href);
-    url.hash = '';
     try {
       await navigator.clipboard.writeText(url.href);
       clearTimeout(copyTimer);

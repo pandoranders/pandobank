@@ -2,6 +2,48 @@ import { supabaseUrl, supabasePublishableKey } from './supabase-config.js';
 
 const fields = 'id,child,date,note,amount,sequence';
 
+async function connectBank(auth) {
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
+  return createClient(supabaseUrl, supabasePublishableKey, { auth });
+}
+
+export async function openSharedBank(account, render) {
+  const status = document.getElementById('bank-status');
+  if (location.protocol === 'file:') return;
+  const shareToken = location.hash.slice(1);
+  const missingLink = 'Åpne den personlige lenken du fikk til låneoversikten.';
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(shareToken)) {
+    status.textContent = missingLink;
+    return;
+  }
+  try {
+    const client = await connectBank({ persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'pandobank-share' });
+    const args = { share_token: shareToken, account_name: account };
+    const { data: valid, error } = await client.rpc('pandobank_valid_share_link', args);
+    if (error) throw error;
+    if (!valid) {
+      status.textContent = missingLink;
+      return;
+    }
+    const rows = [];
+    let after = 0;
+    while (true) {
+      const { data, error: readError } = await client.rpc('pandobank_read_shared_transactions', { ...args, after_sequence: after });
+      if (readError) throw readError;
+      if (!data.length) break;
+      rows.push(...data);
+      after = data.at(-1).sequence;
+    }
+    const main = document.querySelector('main');
+    main.hidden = false;
+    render(sortTransactions(rows));
+    status.textContent = '';
+  } catch {
+    document.querySelector('main').hidden = true;
+    status.textContent = 'Kunne ikke åpne låneoversikten. Prøv igjen om litt.';
+  }
+}
+
 export function sortTransactions(rows) {
   return rows.sort((a, b) =>
     (a.date ?? '').localeCompare(b.date ?? '') || a.sequence - b.sequence
@@ -93,8 +135,7 @@ export async function openBank(account, render) {
   }
 
   try {
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
-    client = createClient(supabaseUrl, supabasePublishableKey, { auth: { detectSessionInUrl: false } });
+    client = await connectBank({ detectSessionInUrl: false });
   } catch {
     loadError();
     return;

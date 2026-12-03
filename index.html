@@ -106,6 +106,7 @@ body{padding-bottom:88px}
 <h1 id="balance-label">Totalt utestående</h1>
 <p class="balance" id="balance"></p>
 <dl class="admin-totals" id="child-totals" aria-label="Utestående per barn"></dl>
+<p id="share-status" role="status"></p>
 <div class="chart-head">
 <h2>Samlet utestående</h2>
 <div class="periods" role="group" aria-label="Periode for saldograf">
@@ -167,12 +168,13 @@ const axisFormat = new Intl.DateTimeFormat('nb-NO', {month:'short', year:'2-digi
 const byId = id => document.getElementById(id);
 const outstanding = items => items.reduce((sum, item) => sum + item.amount, 0);
 const childAmounts = new Map();
+const childLinks = new Map();
 const filter = byId('child-filter');
 for (const child of children) {
   const entry = document.createElement('div');
   const label = document.createElement('dt');
   const link = document.createElement('a');
-  link.href = child.page;
+  childLinks.set(child.name, { link, page: child.page });
   link.textContent = child.name;
   label.append(link);
   const amount = document.createElement('dd');
@@ -437,7 +439,20 @@ form.addEventListener('submit', async event => {
 });
 new ResizeObserver(drawChart).observe(chart);
 document.fonts.load('12px "Geist Mono"').then(() => document.fonts.load('12px Geist')).then(drawChart, drawChart);
+async function loadChildLinks(client) {
+  const { data, error } = await client.from('pandobank_share_links').select('account,token');
+  if (error || !data.length) {
+    byId('share-status').textContent = 'Kunne ikke hente delingslenkene.';
+    return;
+  }
+  for (const { account, token } of data) {
+    const entry = childLinks.get(account);
+    if (entry) entry.link.href = entry.page + '#' + token;
+  }
+}
+
 openBank(null, (rows, client) => {
+  void loadChildLinks(client);
   bankClient = client;
   transactions = rows;
   renderTotals();
