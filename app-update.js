@@ -1,5 +1,4 @@
 const currentVersion = Number(document.documentElement.dataset.appVersion);
-const transactionSheet = document.getElementById('transaction-sheet');
 let availableVersion = currentVersion;
 let dismissedVersion = currentVersion;
 let checking = false;
@@ -8,7 +7,7 @@ let lastCheck = -Infinity;
 const prompt = document.createElement('dialog');
 prompt.className = 'app-update';
 prompt.setAttribute('aria-labelledby', 'app-update-title');
-prompt.innerHTML = '<h2 id="app-update-title">Ny versjon tilgjengelig</h2><div class="app-update-actions"><button type="button">Senere</button><button type="button">Oppdater</button></div>';
+prompt.innerHTML = '<h2 id="app-update-title">Ny versjon tilgjengelig</h2><div class="app-update-actions"><button type="button">Senere</button><button type="button" class="app-update-primary">Oppdater</button></div>';
 document.body.append(prompt);
 
 const [later, update] = prompt.querySelectorAll('button');
@@ -23,7 +22,7 @@ update.addEventListener('click', () => {
 });
 
 function showUpdate() {
-  if (availableVersion > dismissedVersion && !document.hidden && !transactionSheet?.open && !prompt.open) {
+  if (availableVersion > dismissedVersion && !document.hidden && !document.querySelector('dialog[open]')) {
     prompt.showModal();
   }
 }
@@ -53,5 +52,7 @@ async function checkForUpdate() {
 
 window.addEventListener('pageshow', checkForUpdate);
 document.addEventListener('visibilitychange', checkForUpdate);
-transactionSheet?.addEventListener('close', showUpdate);
+document.addEventListener('close', event => {
+  if (event.target !== prompt) showUpdate();
+}, true);
 checkForUpdate();

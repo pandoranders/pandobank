@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="2">
+<html lang="nb" data-app-version="3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -50,7 +50,7 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <link rel="icon" href="icon-192.png?v=pandomark" type="image/png" sizes="192x192">
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
-<link rel="stylesheet" href="theme.css?v=vipps">
+<link rel="stylesheet" href="theme.css?v=repayment-dialog">
 <header><a class="brand" href="./index.html" aria-label="PandoBank admin"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</a><span class="child-share"><button type="button" id="copy-link" disabled aria-label="Kopier lenke til siden til Elias" title="Kopier lenke">Elias</button><span id="copy-status" role="status"></span></span></header>
 <section class="bank-access">
   <p id="bank-status" role="status"></p>
@@ -74,7 +74,14 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <h2 id="history-label">Historikk</h2>
 <ul class="surface" id="history"></ul>
 </section>
-<a class="repayment-fab" href="vipps://">Betal ned på lånet</a>
+<button type="button" class="repayment-fab" id="open-repayment" aria-haspopup="dialog">Betal ned på lånet</button>
+<dialog class="app-update" id="repayment-dialog" aria-labelledby="repayment-title">
+  <h2 id="repayment-title">Betal ned på lånet og gjør pappadin glad.</h2>
+  <div class="app-update-actions">
+    <form method="dialog"><button type="submit">Lukk</button></form>
+    <a class="app-update-primary" href="vipps://">Åpne Vipps</a>
+  </div>
+</dialog>
 </main>
 <script>
 if (location.protocol === 'file:') {
@@ -89,6 +96,10 @@ if (location.protocol === 'file:') {
 </script>
 <script type="module">
 import { openSharedBank } from './bank.js?v=login-retry';
+
+const repayment = document.getElementById('repayment-dialog');
+document.getElementById('open-repayment').addEventListener('click', () => repayment.showModal());
+repayment.querySelector('a').addEventListener('click', () => repayment.close());
 
 openSharedBank("Elias", render);
 
@@ -235,5 +246,5 @@ function render(transactions) {
 }
 </script>
 <script src="child-install.js" defer></script>
-<script src="app-update.js" defer></script>
+<script src="app-update.js?v=repayment-dialog" defer></script>
 </html>

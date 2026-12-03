@@ -43,8 +43,8 @@ main a{color:#ffc1ac}
 .app-update::backdrop{background:#100b19a0}
 .app-update h2{margin:0 0 20px;font-size:1.15rem}
 .app-update-actions{display:flex;justify-content:flex-end;gap:8px}
-.app-update-actions button{min-height:44px;padding:8px 16px}
-.app-update-actions button:last-child{background:#ffc1ac;color:#27162a;font-weight:600}
+.app-update-actions :is(button,a){display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:100px;font-size:.8rem;text-decoration:none}
+.app-update-actions .app-update-primary{background:#ffc1ac;color:#27162a;font-weight:600}
 
 html{touch-action:pan-x pan-y}
 .bank-access input,.transaction-sheet input,.transaction-sheet select,.transaction-sheet textarea{font-size:16px}
@@ -63,4 +63,4 @@ html{touch-action:pan-x pan-y}
 
 body:has(.repayment-fab){padding-block:env(safe-area-inset-top,0px) calc(92px + env(safe-area-inset-bottom,0px));padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
 .repayment-fab{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 16px;border-radius:100px;background:#ffc1ac;color:#27162a;font-size:.8rem;font-weight:600;text-decoration:none;white-space:nowrap}
-main a.repayment-fab{color:#27162a}
+main .app-update-actions a.app-update-primary{color:#27162a}
