@@ -114,36 +114,19 @@ canvas[tabindex="0"]:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
 
 .chart-inspection canvas{cursor:crosshair}
 
-/* The fixed glass layers sit between the scroll content and the floating actions. */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-body::before {
-  height: calc(124px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to bottom, transparent, #25173300 12%, #25173375 68%, #251733d1);
-}
-
-body::after {
-  display: none;
-  height: calc(68px + env(safe-area-inset-bottom, 0px));
-}
-
-.child-fab,
-.admin-floating-actions button {
-  border: 1px solid #ffe9de;
-  background: linear-gradient(165deg, #ffe1d1, #f5b9a9 72%, #f9c9bc);
-  box-shadow: inset 0 1px 0 #fff9, inset 0 -1px 0 #a95d612b, 0 3px 5px #170e2360, 0 9px 22px #170e235c;
-}
-
+/* Progressive blur without a color overlay. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and ((mask-image: linear-gradient(transparent, black)) or (-webkit-mask-image: linear-gradient(transparent, black))) {
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
   body::before {
-    background: linear-gradient(to bottom, transparent, #d2a4ca09 55%, #e8bbd521);
+    height: calc(124px + env(safe-area-inset-bottom, 0px));
     -webkit-backdrop-filter: blur(7px);
     backdrop-filter: blur(7px);
     -webkit-mask-image: linear-gradient(to bottom, transparent, #0003 35%, #000a 72%, black);
@@ -151,18 +134,11 @@ body::after {
   }
 
   body::after {
-    display: block;
+    height: calc(68px + env(safe-area-inset-bottom, 0px));
     -webkit-backdrop-filter: blur(13px);
     backdrop-filter: blur(13px);
     -webkit-mask-image: linear-gradient(to bottom, transparent, #0006 55%, black);
     mask-image: linear-gradient(to bottom, transparent, #0006 55%, black);
-  }
-
-  .child-fab,
-  .admin-floating-actions button {
-    background: linear-gradient(165deg, #ffe4d8f5, #ffc1ace0 70%, #ffd1c4ef);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
   }
 }
 
@@ -170,14 +146,5 @@ body::after {
   body::before,
   body::after {
     display: none;
-  }
-
-  .child-fab,
-  .admin-floating-actions button {
-    background: #ffc1ac;
-    border-color: currentColor;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
