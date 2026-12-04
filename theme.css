@@ -125,10 +125,10 @@ canvas[tabindex="0"]:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
     z-index: 1;
     height: calc(var(--floating-action-bottom) + var(--floating-action-height));
     pointer-events: none;
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #0006 45%, #000b);
-    mask-image: linear-gradient(to bottom, transparent, #0006 45%, #000b);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #0002 26%, #000b 58%, black 88%);
+    mask-image: linear-gradient(to bottom, transparent, #0002 26%, #000b 58%, black 88%);
   }
 }
 
