@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="27">
+<html lang="nb" data-app-version="28">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -50,7 +50,7 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <link rel="icon" href="icon-192.png?v=pandomark" type="image/png" sizes="192x192">
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
-<link rel="stylesheet" href="theme.css?v=history-blur">
+<link rel="stylesheet" href="theme.css?v=pappa-reaksjon">
 <header><a class="brand" href="./index.html" aria-label="PandoBank admin"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</a><span class="child-share"><button type="button" id="copy-link" disabled aria-label="Kopier lenke til siden til Elias" title="Kopier lenke">Elias</button><span id="copy-status" role="status"></span></span></header>
 <section class="bank-access">
   <p id="bank-status" role="status"></p>
@@ -58,7 +58,7 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <main hidden>
 <section class="hero surface" aria-labelledby="balance-label">
 <h1 id="balance-label">Gjenstår å betale</h1>
-<p class="balance" id="balance"></p>
+<p class="balance" id="balance" data-debt-egg></p>
 <dl><div><dt>Totalt lånt</dt><dd id="borrowed"></dd></div><div><dt>Tilbakebetalt</dt><dd id="paid"></dd></div></dl>
 <div class="chart-head">
 <h2>Saldoutvikling</h2>
@@ -80,6 +80,12 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 </div>
 <dialog class="app-update" id="repayment-dialog" aria-labelledby="repayment-title">
   <h2 id="repayment-title">Betal ned på lånet og gjør pappadin glad.</h2>
+  <div class="pappa-preview">
+    <label for="pappa-slider">Hvor glad blir pappa?</label>
+    <input type="range" id="pappa-slider" min="0" max="1000" step="100" value="100" aria-describedby="pappa-preview-note">
+    <output id="pappa-reaction" for="pappa-slider"></output>
+    <small id="pappa-preview-note">Beløpet velger du i Vipps.</small>
+  </div>
   <div class="app-update-actions">
     <form method="dialog"><button type="submit">Lukk</button></form>
     <a class="app-update-primary" href="vipps://">Åpne Vipps</a>
@@ -320,4 +326,10 @@ function render(transactions, edit) {
 <script src="child-install.js?v=home-screen-copy" defer></script>
 <script src="app-update.js?v=repayment-dialog" defer></script>
 <script src="history-blur.js" defer></script>
+<dialog class="app-update" id="debt-relief" aria-labelledby="debt-relief-title">
+  <h2 id="debt-relief-title">Søk om gjeldsslette</h2>
+  <p>Søknaden er mottatt og lagt i bunken pappa skal se på når han får tid.</p>
+  <form method="dialog" class="app-update-actions"><button class="app-update-primary">Lukk</button></form>
+</dialog>
+<script src="repayment-fun.js" defer></script>
 </html>
