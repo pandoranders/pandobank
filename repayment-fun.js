@@ -8,6 +8,14 @@ balance.addEventListener('click', () => {
   previousTap = now;
   if (++taps === 3) {
     taps = 0;
-    if (!document.querySelector('dialog[open]')) debtRelief.showModal();
+    if (document.querySelector('dialog[open]')) return;
+    const paidOff = balance.dataset.paidOff === 'true';
+    document.getElementById('debt-relief-title').textContent = paidOff
+      ? 'Søknad om gjeldsslette avslått.'
+      : 'Søk om gjeldsslette';
+    debtRelief.querySelector('p').textContent = paidOff
+      ? 'Du har allerede betalt alt. Pappa er litt satt ut.'
+      : 'Søknaden er mottatt og lagt i bunken pappa skal se på når han får tid.';
+    debtRelief.showModal();
   }
 });

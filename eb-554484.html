@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="29">
+<html lang="nb" data-app-version="30">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -172,6 +172,7 @@ function render(transactions, edit) {
   const borrowed = transactions.reduce((sum, item) => sum + Math.max(0, item.amount), 0);
   const paid = transactions.reduce((sum, item) => sum + Math.max(0, -item.amount), 0);
   const balance = borrowed - paid;
+  byId('balance').dataset.paidOff = String(Math.round(balance * 100) <= 0);
   byId('balance').innerHTML = formatter.format(balance) + ' <span>kr</span>';
   byId('borrowed').textContent = money(borrowed);
   byId('paid').textContent = money(paid);
@@ -325,5 +326,5 @@ function render(transactions, edit) {
   <p>Søknaden er mottatt og lagt i bunken pappa skal se på når han får tid.</p>
   <form method="dialog" class="app-update-actions"><button class="app-update-primary">Lukk</button></form>
 </dialog>
-<script src="repayment-fun.js?v=three-taps" defer></script>
+<script src="repayment-fun.js?v=paid-off" defer></script>
 </html>
