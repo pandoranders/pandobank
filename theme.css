@@ -116,35 +116,22 @@ canvas[tabindex="0"]:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
 
 /* Progressive blur without a color overlay. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and ((mask-image: linear-gradient(transparent, black)) or (-webkit-mask-image: linear-gradient(transparent, black))) {
-  body::before,
-  body::after {
+  body::before {
     content: "";
     position: fixed;
     inset: auto 0 0;
     z-index: 1;
+    height: calc(105px + env(safe-area-inset-bottom, 0px));
     pointer-events: none;
-  }
-
-  body::before {
-    height: calc(124px + env(safe-area-inset-bottom, 0px));
-    -webkit-backdrop-filter: blur(7px);
-    backdrop-filter: blur(7px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #0003 35%, #000a 72%, black);
-    mask-image: linear-gradient(to bottom, transparent, #0003 35%, #000a 72%, black);
-  }
-
-  body::after {
-    height: calc(68px + env(safe-area-inset-bottom, 0px));
-    -webkit-backdrop-filter: blur(13px);
-    backdrop-filter: blur(13px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #0006 55%, black);
-    mask-image: linear-gradient(to bottom, transparent, #0006 55%, black);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #0002 35%, #0007 72%, #000b);
+    mask-image: linear-gradient(to bottom, transparent, #0002 35%, #0007 72%, #000b);
   }
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  body::before,
-  body::after {
+  body::before {
     display: none;
   }
 }
