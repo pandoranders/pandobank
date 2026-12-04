@@ -84,8 +84,7 @@ export function createTransactionEditor({ children = [], fixedChild = null, getC
       amountInput.value = formatter.format(Math.abs(item.amount));
       form.elements.note.value = item.note;
     }
-    byId('sheet-title').textContent = !item ? 'Ny transaksjon' :
-      (item.amount < 0 ? 'Rediger tilbakebetaling' : 'Rediger utlån');
+    byId('sheet-title').textContent = item ? 'Rediger transaksjon' : 'Ny transaksjon';
     updateTransactionType();
     error.hidden = true;
     sheet.showModal();
