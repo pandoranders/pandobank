@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="17">
+<html lang="nb" data-app-version="18">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -50,7 +50,7 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <link rel="icon" href="icon-192.png?v=pandomark" type="image/png" sizes="192x192">
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
-<link rel="stylesheet" href="theme.css?v=chart-inspection">
+<link rel="stylesheet" href="theme.css?v=chart-details">
 <header><a class="brand" href="./index.html" aria-label="PandoBank admin"><svg class="pando-mark" viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 0H100V62H62V100H0ZM16 16V84H46V46H84V16Z"/></svg>PandoBank</a><span class="child-share"><button type="button" id="copy-link" disabled aria-label="Kopier lenke til siden til Ebba" title="Kopier lenke">Ebba</button><span id="copy-status" role="status"></span></span></header>
 <section class="bank-access">
   <p id="bank-status" role="status"></p>
@@ -68,7 +68,8 @@ html.ebba{color-scheme:light;background:#f3ddf4;color:#231928}
 <button type="button" data-months="0" aria-pressed="false">Alt</button>
 </div>
 </div>
-<div class="chart-inspection"><canvas id="chart" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" aria-label="Saldoutvikling"></canvas></div>
+<div class="chart-inspection"><canvas id="chart" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" aria-describedby="chart-hint" aria-label="Saldoutvikling"></canvas></div>
+<p class="chart-inspection-hint" id="chart-hint">Trykk på grafen for å se saldo på en dato.</p>
 </section>
 <section class="history" aria-labelledby="history-label">
 <h2 id="history-label">Historikk</h2>
@@ -116,7 +117,7 @@ if (location.protocol === 'file:') {
 }
 </script>
 <script type="module">
-import { setChartInspection } from './chart-inspection.js';
+import { drawChartDates, setChartInspection } from './chart-inspection.js?v=chart-details';
 import { formatChartAmount } from './chart-amounts.js';
 import { openSharedBank, sortTransactions } from './bank.js?v=child-new-transaction';
 import { createTransactionEditor } from './transaction-editor.js?v=edit-title';
@@ -260,10 +261,8 @@ function render(transactions, edit) {
       context.stroke();
     }
     context.font = '12px Geist, system-ui';
-    [start, Math.round((start + end) / 2), end].forEach((date, index) => {
-      context.textAlign = ['left', 'center', 'right'][index];
-      context.fillText((end - start > 200 * 86400000 ? axisFormat : dateFormat).format(date), x(date), height - 4);
-    });
+    const chartDateFormat = end - start > 200 * 86400000 ? axisFormat : dateFormat;
+    drawChartDates(context, { start, end, left, right, baseline: height - 4, format: date => chartDateFormat.format(date) });
     const trace = () => {
       context.beginPath();
       context.moveTo(x(start), y(opening));
@@ -286,6 +285,7 @@ function render(transactions, edit) {
     context.arc(right, y(running), 4, 0, 2 * Math.PI);
     context.fillStyle = '#ffad96';
     context.fill();
+    setChartInspection(chart, { points, start, end, left, right, top, bottom });
   }
   const buttons = [...document.querySelectorAll('[data-months]')];
   for (const button of buttons) {

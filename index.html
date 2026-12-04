@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="17">
+<html lang="nb" data-app-version="18">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -61,7 +61,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-inline:env(safe-area-inset
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
 <link rel="manifest" href="manifest.webmanifest?v=pandomark">
-<link rel="stylesheet" href="theme.css?v=chart-inspection">
+<link rel="stylesheet" href="theme.css?v=chart-details">
 <style>
 :root{--admin-action:#ffc1ac}
 :root[data-keyboard] #bank-logout:focus-visible{background:#68445f;color:#fff}
@@ -95,7 +95,8 @@ body{padding-top:env(safe-area-inset-top,0px);padding-inline:env(safe-area-inset
 <button type="button" data-months="0" aria-pressed="false">Alt</button>
 </div>
 </div>
-<div class="chart-inspection"><canvas id="chart" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" aria-label="Saldoutvikling"></canvas></div>
+<div class="chart-inspection"><canvas id="chart" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" aria-describedby="chart-hint" aria-label="Saldoutvikling"></canvas></div>
+<p class="chart-inspection-hint" id="chart-hint">Trykk på grafen for å se saldo på en dato.</p>
 </section>
 <section class="history" aria-labelledby="history-label">
 <div class="chart-head history-controls"><h2 id="history-label">Historikk</h2><select id="child-filter" aria-label="Filtrer historikk på navn"><option value="">Alle</option></select></div>
@@ -146,7 +147,7 @@ if (location.protocol === 'file:') {
 }
 </script>
 <script type="module">
-import { setChartInspection } from './chart-inspection.js';
+import { drawChartDates, setChartInspection } from './chart-inspection.js?v=chart-details';
 import { formatChartAmount } from './chart-amounts.js';
 import { openBank, sortTransactions } from './bank.js?v=child-new-transaction';
 import { createTransactionEditor, today } from './transaction-editor.js?v=edit-title';
@@ -285,10 +286,8 @@ function drawChart() {
     context.stroke();
   }
   context.font = '12px Geist, system-ui';
-  [start, Math.round((start + end) / 2), end].forEach((date, index) => {
-    context.textAlign = ['left', 'center', 'right'][index];
-    context.fillText((end - start > 200 * 86400000 ? axisFormat : dateFormat).format(date), x(date), height - 4);
-  });
+  const chartDateFormat = end - start > 200 * 86400000 ? axisFormat : dateFormat;
+  drawChartDates(context, { start, end, left, right, baseline: height - 4, format: date => chartDateFormat.format(date) });
   const trace = () => {
     context.beginPath();
     context.moveTo(x(start), y(opening));
@@ -311,6 +310,7 @@ function drawChart() {
   context.arc(right, y(running), 4, 0, 2 * Math.PI);
   context.fillStyle = '#ffad96';
   context.fill();
+  setChartInspection(chart, { points, start, end, left, right, top, bottom });
 }
 const buttons = [...document.querySelectorAll('[data-months]')];
 for (const button of buttons) {

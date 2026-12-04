@@ -58,12 +58,7 @@ function createInspection(canvas) {
     const bounds = canvas.getBoundingClientRect();
     if (!bounds.width) return;
     const x = (event.clientX - bounds.left) * canvas.clientWidth / bounds.width;
-    const y = event.clientY - bounds.top;
-    if (x < plot.left || x > plot.right || y < plot.top || y > plot.bottom) {
-      hide();
-      return;
-    }
-    const fraction = (x - plot.left) / (plot.right - plot.left);
+    const fraction = Math.max(0, Math.min(1, (x - plot.left) / (plot.right - plot.left)));
     const date = plot.start + Math.round(fraction * (plot.end - plot.start) / day) * day;
     show(Math.min(plot.end, date));
   }
@@ -74,7 +69,7 @@ function createInspection(canvas) {
   canvas.addEventListener('pointerleave', event => {
     if (event.pointerType === 'mouse') hide();
   });
-  canvas.addEventListener('pointerup', inspectPointer);
+  canvas.addEventListener('click', inspectPointer);
   canvas.addEventListener('blur', hide);
   canvas.addEventListener('keydown', event => {
     if (!plot) return;
@@ -96,4 +91,24 @@ function createInspection(canvas) {
       hide();
     }
   };
+}
+
+export function drawChartDates(context, { start, end, left, right, baseline, format }) {
+  for (const count of [5, 3, 2]) {
+    const labels = Array.from({ length: count }, (_, index) => {
+      const fraction = index / (count - 1);
+      const text = format(Math.round(start + fraction * (end - start)));
+      const width = context.measureText(text).width;
+      const position = left + fraction * (right - left);
+      const inset = index === 0 ? 0 : index === count - 1 ? width : width / 2;
+      return { text, position, start: position - inset, end: position - inset + width };
+    });
+    if (count > 2 && labels.some((label, index) => index > 0 &&
+      (label.text === labels[index - 1].text || label.start < labels[index - 1].end + 8))) continue;
+    for (const [index, label] of labels.entries()) {
+      context.textAlign = index === 0 ? 'left' : index === count - 1 ? 'right' : 'center';
+      context.fillText(label.text, label.position, baseline);
+    }
+    return;
+  }
 }

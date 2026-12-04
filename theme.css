@@ -111,3 +111,6 @@ main .app-update-actions a.app-update-primary{color:#27162a}
 .chart-inspection-tip{position:absolute;z-index:1;top:0;pointer-events:none;max-width:100%;padding:6px 10px;border:1px solid #a7778e;border-radius:8px;background:#251733;color:#fff0eb;font-size:.8rem;box-shadow:0 4px 12px #100b1960}
 .chart-inspection-guide{position:absolute;width:1px;background:#ffc1ac99;pointer-events:none}
 canvas[tabindex="0"]:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
+
+.chart-inspection canvas{cursor:crosshair}
+.chart-inspection-hint{margin:4px 0 0;color:#ddc9df;font-size:.75rem}
