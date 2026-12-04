@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="14">
+<html lang="nb" data-app-version="15">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -116,6 +116,7 @@ if (location.protocol === 'file:') {
 }
 </script>
 <script type="module">
+import { formatChartAmount } from './chart-amounts.js';
 import { openSharedBank, sortTransactions } from './bank.js?v=child-new-transaction';
 import { createTransactionEditor } from './transaction-editor.js?v=child-new-transaction';
 
@@ -238,18 +239,20 @@ function render(transactions, edit) {
     chart.height = height * ratio;
     context.scale(ratio, ratio);
     const ceiling = Math.max(2000, Math.ceil(Math.max(...points.map(point => point[1])) / 2000) * 2000);
-    const left = 48;
+    const ticks = [0, ceiling / 2, ceiling];
+    context.font = '12px "Geist Mono", monospace';
+    const labels = ticks.map(formatChartAmount);
+    const left = Math.ceil(Math.max(...labels.map(label => context.measureText(label).width))) + 8;
     const right = width - 8;
     const bottom = height - 27;
     const top = 14;
     const x = date => left + (date - start) / Math.max(86400000, end - start) * (right - left);
     const y = amount => bottom - amount / ceiling * (bottom - top);
-    context.font = '12px "Geist Mono", monospace';
     context.fillStyle = '#ddc9df';
     context.strokeStyle = '#efb8d32b';
-    for (const value of [0, ceiling / 2, ceiling]) {
+    for (const [index, value] of ticks.entries()) {
       context.textAlign = 'right';
-      context.fillText(formatter.format(value), left - 8, y(value) + 4);
+      context.fillText(labels[index], left - 8, y(value) + 4);
       context.beginPath();
       context.moveTo(left, y(value));
       context.lineTo(right, y(value));
