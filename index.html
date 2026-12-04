@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="16">
+<html lang="nb" data-app-version="17">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -61,7 +61,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-inline:env(safe-area-inset
 <link rel="icon" href="favicon.svg?v=pandomark" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=pandomark">
 <link rel="manifest" href="manifest.webmanifest?v=pandomark">
-<link rel="stylesheet" href="theme.css?v=center-admin-fabs">
+<link rel="stylesheet" href="theme.css?v=chart-inspection">
 <style>
 :root{--admin-action:#ffc1ac}
 :root[data-keyboard] #bank-logout:focus-visible{background:#68445f;color:#fff}
@@ -95,7 +95,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-inline:env(safe-area-inset
 <button type="button" data-months="0" aria-pressed="false">Alt</button>
 </div>
 </div>
-<canvas id="chart" role="img" aria-label="Saldoutvikling"></canvas>
+<div class="chart-inspection"><canvas id="chart" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" aria-label="Saldoutvikling"></canvas></div>
 </section>
 <section class="history" aria-labelledby="history-label">
 <div class="chart-head history-controls"><h2 id="history-label">Historikk</h2><select id="child-filter" aria-label="Filtrer historikk på navn"><option value="">Alle</option></select></div>
@@ -146,6 +146,7 @@ if (location.protocol === 'file:') {
 }
 </script>
 <script type="module">
+import { setChartInspection } from './chart-inspection.js';
 import { formatChartAmount } from './chart-amounts.js';
 import { openBank, sortTransactions } from './bank.js?v=child-new-transaction';
 import { createTransactionEditor, today } from './transaction-editor.js?v=edit-title';
