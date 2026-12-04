@@ -113,4 +113,3 @@ main .app-update-actions a.app-update-primary{color:#27162a}
 canvas[tabindex="0"]:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
 
 .chart-inspection canvas{cursor:crosshair}
-.chart-inspection-hint{margin:4px 0 0;color:#ddc9df;font-size:.75rem}
