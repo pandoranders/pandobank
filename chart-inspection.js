@@ -1,5 +1,6 @@
 import { formatChartAmount } from './chart-amounts.js';
 
+const day = 86400000;
 const interactions = new WeakMap();
 const dateFormat = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const axisDateFormat = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -9,30 +10,43 @@ const amountFormat = new Intl.NumberFormat('nb-NO', { style: 'currency', currenc
 function chartSeries(transactions, months, end) {
   const periodStart = new Date(end);
   periodStart.setUTCMonth(periodStart.getUTCMonth() - months);
-  const start = months ? Number(periodStart) : -Infinity;
+  const firstDated = transactions.find(item => Number.isFinite(Date.parse(item.date)) && Date.parse(item.date) <= end);
+  const start = months ? Number(periodStart) : Math.min(Date.parse(firstDated?.date) || end, end - day);
+  const days = new Map();
   let opening = 0;
-  const points = [];
   for (const item of transactions) {
     const date = Date.parse(item.date);
     if (date > end) continue;
-    if (date < start || (months && !Number.isFinite(date))) {
+    if (!Number.isFinite(date) || date < start) {
       opening += item.amount;
       continue;
     }
-    points.push({ date, amount: item.amount });
+    if (!days.has(date)) days.set(date, []);
+    days.get(date).push(item.amount);
   }
   let balance = opening;
-  for (const point of points) {
-    balance += point.amount;
-    point.balance = balance;
+  const points = [...days].sort(([a], [b]) => a - b).map(([date, amounts]) => {
+    balance += amounts.reduce((sum, amount) => sum + amount, 0);
+    return { date, amounts, balance };
+  });
+  return { start, opening, points, days, balance };
+}
+
+function balanceAtDate(points, date, opening) {
+  let low = 0;
+  let high = points.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (points[middle].date <= date) low = middle + 1;
+    else high = middle;
   }
-  return { opening, points, balance };
+  return low ? points[low - 1].balance : opening;
 }
 
 export function drawTransactionChart(chart, transactions, months, end) {
-  const { opening, points, balance } = chartSeries(transactions, months, end);
-  chart.setAttribute('aria-label', 'Saldo per transaksjon. Startsaldo ' + amountFormat.format(opening) +
-    '. Sluttsaldo ' + amountFormat.format(balance) + '. Bruk piltastene for å se transaksjonene.');
+  const { start, opening, points, days, balance } = chartSeries(transactions, months, end);
+  chart.setAttribute('aria-label', 'Saldo over tid. Startsaldo ' + amountFormat.format(opening) +
+    '. Sluttsaldo ' + amountFormat.format(balance) + '. Bruk piltastene for å se saldo per dato.');
   const width = chart.clientWidth;
   const height = chart.clientHeight;
   const ratio = window.devicePixelRatio || 1;
@@ -53,13 +67,13 @@ export function drawTransactionChart(chart, transactions, months, end) {
   const labels = ticks.map(formatChartAmount);
   context.font = '12px "Geist Mono", monospace';
   const left = Math.ceil(Math.max(...labels.map(label => context.measureText(label).width))) + 8;
-  const right = width - 8;
+  const right = width - 18;
   const top = 14;
   const bottom = height - 27;
-  const x = index => left + (index + 1) / Math.max(1, points.length) * (right - left);
+  const x = date => left + (date - start) / (end - start) * (right - left);
   const y = amount => bottom - (amount - floor) / (ceiling - floor) * (bottom - top);
 
-  setChartInspection(chart, { points, top, bottom, left, right, x });
+  setChartInspection(chart, { start, end, opening, points, days, top, bottom, left, right, x, y });
   if (right <= left || bottom <= top) return;
 
   context.fillStyle = '#ddc9df';
@@ -74,18 +88,18 @@ export function drawTransactionChart(chart, transactions, months, end) {
   }
 
   context.font = '12px Geist, system-ui';
-  drawTransactionDates(context, points, x, left, right, height - 4);
+  drawChartDates(context, { start, end, x, left, right, baseline: height - 4 });
   const trace = () => {
     context.beginPath();
     context.moveTo(left, y(opening));
     let previous = opening;
-    for (const [index, point] of points.entries()) {
-      const position = x(index);
+    for (const point of points) {
+      const position = x(point.date);
       context.lineTo(position, y(previous));
       context.lineTo(position, y(point.balance));
       previous = point.balance;
     }
-    if (!points.length) context.lineTo(right, y(opening));
+    context.lineTo(right, y(previous));
   };
 
   trace();
@@ -102,36 +116,23 @@ export function drawTransactionChart(chart, transactions, months, end) {
   context.lineJoin = 'round';
   context.stroke();
 
-  context.beginPath();
-  const markerSize = Math.min(3, (right - left) / Math.max(1, points.length) * 0.3);
-  for (const [index, point] of points.entries()) {
-    const position = x(index);
-    context.moveTo(position + markerSize, y(point.balance));
-    context.arc(position, y(point.balance), markerSize, 0, 2 * Math.PI);
-  }
-  context.fillStyle = '#ffad96';
-  context.fill();
 }
 
-function drawTransactionDates(context, points, x, left, right, baseline) {
-  const dated = points.flatMap((point, index) => Number.isFinite(point.date) ? [{ date: point.date, index }] : []);
-  if (!dated.length) return;
-  const first = new Date(dated[0].date);
-  const last = new Date(dated.at(-1).date);
-  const format = first.getUTCFullYear() === last.getUTCFullYear() ? axisDateFormat : axisYearFormat;
+function drawChartDates(context, { start, end, x, left, right, baseline }) {
+  const format = new Date(start).getUTCFullYear() === new Date(end).getUTCFullYear() ? axisDateFormat : axisYearFormat;
   for (const count of [5, 3, 2, 1]) {
-    const size = Math.min(count, dated.length);
-    const labels = Array.from({ length: size }, (_, index) => {
-      const point = dated[size === 1 ? dated.length - 1 : Math.round(index * (dated.length - 1) / (size - 1))];
-      const text = format.format(point.date);
+    const labels = Array.from({ length: count }, (_, index) => {
+      const fraction = count === 1 ? 1 : index / (count - 1);
+      const date = start + Math.round(fraction * (end - start) / day) * day;
+      const text = format.format(date);
       const width = context.measureText(text).width;
-      const start = Math.max(left, Math.min(right - width, x(point.index) - width / 2));
-      return { text, start, end: start + width };
+      const position = Math.max(left, Math.min(right - width, x(date) - width / 2));
+      return { text, position, end: position + width };
     });
     if (labels.some((label, index) => index > 0 &&
-      (label.text === labels[index - 1].text || label.start < labels[index - 1].end + 8))) continue;
+      (label.text === labels[index - 1].text || label.position < labels[index - 1].end + 8))) continue;
     context.textAlign = 'left';
-    for (const label of labels) context.fillText(label.text, label.start, baseline);
+    for (const label of labels) context.fillText(label.text, label.position, baseline);
     return;
   }
 }
@@ -153,34 +154,41 @@ function createInspection(canvas) {
   const tip = document.createElement('output');
   tip.className = 'chart-inspection-tip';
   tip.setAttribute('aria-live', 'off');
+  const marker = document.createElement('span');
+  marker.className = 'chart-inspection-marker';
+  guide.append(marker);
   wrapper.append(guide, tip);
 
   let plot;
-  let selectedIndex;
+  let selectedDate;
   function hide() {
-    selectedIndex = undefined;
+    selectedDate = undefined;
     guide.hidden = true;
     tip.hidden = true;
   }
 
-  function show(index, keyboard = false) {
-    if (!plot || plot.right <= plot.left || index === selectedIndex) return;
-    const point = plot.points[index];
-    if (!point) return;
-    selectedIndex = index;
-    const position = plot.x(index);
-    const date = Number.isFinite(point.date) ? dateFormat.format(point.date) : 'Ukjent dato';
-    const type = point.amount < 0 ? 'Tilbakebetaling' : 'Utlån';
-    const sign = point.amount < 0 ? '−' : '+';
+  function show(date, keyboard = false) {
+    if (!plot || plot.right <= plot.left || plot.bottom <= plot.top || date === selectedDate) return;
+    selectedDate = date;
+    const position = plot.x(date);
+    const balance = balanceAtDate(plot.points, date, plot.opening);
+    const y = plot.y(balance);
+    const lines = [dateFormat.format(date) + ' · Saldo ' + amountFormat.format(balance)];
+    for (const amount of plot.days.get(date) ?? []) {
+      const type = amount < 0 ? 'Tilbakebetaling −' : 'Utlån +';
+      lines.push(type + amountFormat.format(Math.abs(amount)));
+    }
     tip.setAttribute('aria-live', keyboard ? 'polite' : 'off');
-    tip.textContent = date + ' · ' + type + ' ' + sign + amountFormat.format(Math.abs(point.amount)) +
-      ' · Saldo ' + amountFormat.format(point.balance);
+    tip.textContent = lines.join('\n');
     tip.hidden = false;
     const maxLeft = Math.max(0, canvas.clientWidth - tip.offsetWidth);
     tip.style.left = Math.min(maxLeft, Math.max(0, position - tip.offsetWidth / 2)) + 'px';
+    const top = y > tip.offsetHeight + 10 ? y - tip.offsetHeight - 10 : y + 10;
+    tip.style.top = Math.max(0, Math.min(canvas.clientHeight - tip.offsetHeight, top)) + 'px';
     guide.style.left = position + 'px';
     guide.style.top = plot.top + 'px';
     guide.style.height = (plot.bottom - plot.top) + 'px';
+    marker.style.top = (y - plot.top) + 'px';
     guide.hidden = false;
   }
 
@@ -190,7 +198,7 @@ function createInspection(canvas) {
     if (!bounds.width) return;
     const x = (event.clientX - bounds.left) * canvas.clientWidth / bounds.width;
     const fraction = Math.max(0, Math.min(1, (x - plot.left) / (plot.right - plot.left)));
-    show(Math.max(0, Math.round(fraction * plot.points.length) - 1));
+    show(Math.min(plot.end, plot.start + Math.round(fraction * (plot.end - plot.start) / day) * day));
   }
 
   canvas.addEventListener('pointermove', event => {
@@ -210,8 +218,8 @@ function createInspection(canvas) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     const direction = event.key === 'ArrowLeft' ? -1 : 1;
-    const next = selectedIndex === undefined ? plot.points.length - 1 : selectedIndex + direction;
-    show(Math.max(0, Math.min(plot.points.length - 1, next)), true);
+    const next = selectedDate === undefined ? plot.end : selectedDate + direction * day;
+    show(Math.max(plot.start, Math.min(plot.end, next)), true);
   });
 
   hide();

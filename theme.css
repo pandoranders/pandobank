@@ -128,3 +128,5 @@ canvas[tabindex="0"]:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
 
 .balance[data-debt-egg]{touch-action:manipulation}
 #debt-relief p{margin:0 0 20px;line-height:1.5}
+.chart-inspection-tip{white-space:pre-line}
+.chart-inspection-marker{position:absolute;left:50%;width:9px;height:9px;border:2px solid #251733;border-radius:50%;background:#ffc1ac;transform:translate(-50%,-50%);box-sizing:border-box}
