@@ -110,7 +110,7 @@ main .app-update-actions a.app-update-primary{color:#27162a}
 
 
 .chart-inspection{position:relative;min-width:0}
-.chart-inspection-tip{position:absolute;z-index:1;top:0;max-width:100%;padding:6px 10px;border:1px solid #a7778e;border-radius:8px;background:#251733;color:#fff0eb;font-size:.8rem;box-shadow:0 4px 12px #100b1960}
+.chart-inspection-tip{position:absolute;z-index:1;top:0;pointer-events:none;max-width:100%;padding:6px 10px;border:1px solid #a7778e;border-radius:8px;background:#251733;color:#fff0eb;font-size:.8rem;box-shadow:0 4px 12px #100b1960}
 .chart-inspection-guide{position:absolute;width:1px;background:#ffc1ac99;pointer-events:none}
 canvas[tabindex="0"]:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
 
@@ -128,8 +128,5 @@ canvas[tabindex="0"]:focus-visible{outline:2px solid #ffc1ac;outline-offset:2px}
 
 .balance[data-debt-egg]{touch-action:manipulation}
 #debt-relief p{margin:0 0 20px;line-height:1.5}
-.chart-inspection-details{display:block;white-space:pre-line;max-height:7rem;overflow:auto}
-.chart-inspection-navigation{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
-.chart-inspection-navigation button{display:grid;place-items:center;min-width:36px;min-height:34px;padding:0 8px;border:1px solid #a7778e;border-radius:8px;background:#352342;color:#ffc1ac;font-size:1.25rem;line-height:1;cursor:pointer}
-.chart-inspection-navigation button[aria-disabled="true"]{opacity:.45;cursor:default}
+.chart-inspection-tip{white-space:pre-line}
 .chart-inspection-marker{position:absolute;left:50%;width:9px;height:9px;border:2px solid #251733;border-radius:50%;background:#ffc1ac;transform:translate(-50%,-50%);box-sizing:border-box}
