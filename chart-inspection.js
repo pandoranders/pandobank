@@ -32,7 +32,7 @@ function chartSeries(transactions, months, end) {
   return { start, opening, points, days, balance };
 }
 
-function balanceAtDate(points, date, opening) {
+function firstPointAfter(points, date) {
   let low = 0;
   let high = points.length;
   while (low < high) {
@@ -40,7 +40,11 @@ function balanceAtDate(points, date, opening) {
     if (points[middle].date <= date) low = middle + 1;
     else high = middle;
   }
-  return low ? points[low - 1].balance : opening;
+  return low;
+}
+
+function balanceAtDate(points, date, opening) {
+  return points[firstPointAfter(points, date) - 1]?.balance ?? opening;
 }
 
 export function drawTransactionChart(chart, transactions, months, end) {
@@ -151,9 +155,16 @@ function createInspection(canvas) {
   const guide = document.createElement('span');
   guide.className = 'chart-inspection-guide';
   guide.setAttribute('aria-hidden', 'true');
-  const tip = document.createElement('output');
+  const tip = document.createElement('div');
   tip.className = 'chart-inspection-tip';
-  tip.setAttribute('aria-live', 'off');
+  tip.innerHTML = `<output class="chart-inspection-details" aria-live="off"></output>
+    <div class="chart-inspection-navigation">
+      <button type="button" aria-label="Forrige transaksjonsdato">‹</button>
+      <button type="button" aria-label="Neste transaksjonsdato">›</button>
+    </div>`;
+  const details = tip.querySelector('output');
+  const navigation = tip.querySelector('.chart-inspection-navigation');
+  const [previous, next] = navigation.querySelectorAll('button');
   const marker = document.createElement('span');
   marker.className = 'chart-inspection-marker';
   guide.append(marker);
@@ -161,8 +172,10 @@ function createInspection(canvas) {
 
   let plot;
   let selectedDate;
+  let pinned = false;
   function hide() {
     selectedDate = undefined;
+    pinned = false;
     guide.hidden = true;
     tip.hidden = true;
   }
@@ -178,8 +191,13 @@ function createInspection(canvas) {
       const type = amount < 0 ? 'Tilbakebetaling −' : 'Utlån +';
       lines.push(type + amountFormat.format(Math.abs(amount)));
     }
-    tip.setAttribute('aria-live', keyboard ? 'polite' : 'off');
-    tip.textContent = lines.join('\n');
+    details.setAttribute('aria-live', keyboard ? 'polite' : 'off');
+    details.textContent = lines.join('\n');
+    const nextIndex = firstPointAfter(plot.points, date);
+    const previousIndex = nextIndex - (plot.days.has(date) ? 2 : 1);
+    navigation.hidden = !plot.points.length;
+    previous.setAttribute('aria-disabled', String(previousIndex < 0));
+    next.setAttribute('aria-disabled', String(nextIndex >= plot.points.length));
     tip.hidden = false;
     const maxLeft = Math.max(0, canvas.clientWidth - tip.offsetWidth);
     tip.style.left = Math.min(maxLeft, Math.max(0, position - tip.offsetWidth / 2)) + 'px';
@@ -198,28 +216,52 @@ function createInspection(canvas) {
     if (!bounds.width) return;
     const x = (event.clientX - bounds.left) * canvas.clientWidth / bounds.width;
     const fraction = Math.max(0, Math.min(1, (x - plot.left) / (plot.right - plot.left)));
-    show(Math.min(plot.end, plot.start + Math.round(fraction * (plot.end - plot.start) / day) * day));
+    const date = plot.start + fraction * (plot.end - plot.start);
+    const nextIndex = firstPointAfter(plot.points, date);
+    const before = plot.points[nextIndex - 1];
+    const after = plot.points[nextIndex];
+    const nearest = !after || (before && date - before.date <= after.date - date) ? before : after;
+    const roundedDate = Math.min(plot.end, plot.start + Math.round((date - plot.start) / day) * day);
+    show(nearest && Math.abs(plot.x(nearest.date) - x) <= 16 ? nearest.date : roundedDate);
   }
 
-  canvas.addEventListener('pointermove', event => {
-    if (event.pointerType === 'mouse') inspectPointer(event);
-  });
-  canvas.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'mouse') hide();
-  });
-  canvas.addEventListener('click', inspectPointer);
-  canvas.addEventListener('blur', hide);
-  canvas.addEventListener('keydown', event => {
+  function moveToActivity(direction) {
     if (!plot) return;
+    if (selectedDate === undefined) {
+      show(plot.points.at(-1)?.date ?? plot.end, true);
+      return;
+    }
+    const after = firstPointAfter(plot.points, selectedDate);
+    const index = direction > 0 ? after : after - (plot.days.has(selectedDate) ? 2 : 1);
+    if (plot.points[index]) show(plot.points[index].date, true);
+    else if (!plot.points.length) show(Math.max(plot.start, Math.min(plot.end, selectedDate + direction * day)), true);
+  }
+
+  previous.addEventListener('click', () => { pinned = true; moveToActivity(-1); });
+  next.addEventListener('click', () => { pinned = true; moveToActivity(1); });
+  canvas.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse' && !pinned) inspectPointer(event);
+  });
+  wrapper.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && !pinned && !tip.contains(document.activeElement)) hide();
+  });
+  canvas.addEventListener('click', event => { pinned = true; inspectPointer(event); });
+  document.addEventListener('pointerdown', event => {
+    if (!tip.hidden && !wrapper.contains(event.target)) hide();
+  });
+  wrapper.addEventListener('focusout', event => {
+    if (!wrapper.contains(event.relatedTarget) && !pinned) hide();
+  });
+  wrapper.addEventListener('keydown', event => {
+    if (!plot || (event.target !== canvas && !tip.contains(event.target))) return;
     if (event.key === 'Escape') {
+      if (tip.contains(event.target)) canvas.focus();
       hide();
       return;
     }
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    const direction = event.key === 'ArrowLeft' ? -1 : 1;
-    const next = selectedDate === undefined ? plot.end : selectedDate + direction * day;
-    show(Math.max(plot.start, Math.min(plot.end, next)), true);
+    moveToActivity(event.key === 'ArrowLeft' ? -1 : 1);
   });
 
   hide();
