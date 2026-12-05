@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb" data-app-version="30">
+<html lang="nb" data-app-version="31">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -116,8 +116,7 @@ if (location.protocol === 'file:') {
 }
 </script>
 <script type="module">
-import { drawChartDates, setChartInspection } from './chart-inspection.js?v=chart-details';
-import { formatChartAmount } from './chart-amounts.js';
+import { drawTransactionChart } from './chart-inspection.js?v=transactions';
 import { openSharedBank, sortTransactions } from './bank.js?v=child-new-transaction';
 import { createTransactionEditor } from './transaction-editor.js?v=edit-title';
 
@@ -165,9 +164,7 @@ function render(transactions, edit) {
   const end = new Date().setUTCHours(0, 0, 0, 0);
   const formatter = new Intl.NumberFormat('nb-NO', {maximumFractionDigits: 2});
   const money = value => formatter.format(value) + ' kr';
-  const dateFormat = new Intl.DateTimeFormat('nb-NO', {day:'numeric', month:'short', timeZone:'UTC'});
   const historyDateFormat = new Intl.DateTimeFormat('nb-NO', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
-  const axisFormat = new Intl.DateTimeFormat('nb-NO', {month:'short', year:'2-digit', timeZone:'UTC'});
   const byId = id => document.getElementById(id);
   const borrowed = transactions.reduce((sum, item) => sum + Math.max(0, item.amount), 0);
   const paid = transactions.reduce((sum, item) => sum + Math.max(0, -item.amount), 0);
@@ -218,74 +215,9 @@ function render(transactions, edit) {
   }
 
   const chart = byId('chart');
-  const context = chart.getContext('2d');
   let months = Number(document.querySelector('[data-months][aria-pressed="true"]').dataset.months);
   function drawChart() {
-    const startDate = new Date(end);
-    startDate.setUTCMonth(startDate.getUTCMonth() - months);
-    const start = months ? Number(startDate) : Date.parse(transactions.find(item => item.date)?.date) || end - 86400000;
-    const opening = transactions.reduce((sum, item) => Date.parse(item.date) < start ? sum + item.amount : sum, 0);
-    let running = opening;
-    const points = [[start, opening]];
-    for (const item of transactions) {
-      const date = Date.parse(item.date);
-      if (date < start || date > end) continue;
-      points.push([date, running], [date, running += item.amount]);
-    }
-    points.push([end, running]);
-    chart.setAttribute('aria-label', 'Saldoutvikling fra ' + dateFormat.format(start) + ' til ' + dateFormat.format(end) + '. Fra ' + money(opening) + ' til ' + money(running) + '.');
-    const width = chart.clientWidth;
-    const height = chart.clientHeight;
-    const ratio = window.devicePixelRatio || 1;
-    chart.width = width * ratio;
-    chart.height = height * ratio;
-    context.scale(ratio, ratio);
-    const ceiling = Math.max(2000, Math.ceil(Math.max(...points.map(point => point[1])) / 2000) * 2000);
-    const ticks = [0, ceiling / 2, ceiling];
-    context.font = '12px "Geist Mono", monospace';
-    const labels = ticks.map(formatChartAmount);
-    const left = Math.ceil(Math.max(...labels.map(label => context.measureText(label).width))) + 8;
-    const right = width - 8;
-    const bottom = height - 27;
-    const top = 14;
-    const x = date => left + (date - start) / Math.max(86400000, end - start) * (right - left);
-    const y = amount => bottom - amount / ceiling * (bottom - top);
-    context.fillStyle = '#ddc9df';
-    context.strokeStyle = '#efb8d32b';
-    for (const [index, value] of ticks.entries()) {
-      context.textAlign = 'right';
-      context.fillText(labels[index], left - 8, y(value) + 4);
-      context.beginPath();
-      context.moveTo(left, y(value));
-      context.lineTo(right, y(value));
-      context.stroke();
-    }
-    context.font = '12px Geist, system-ui';
-    const chartDateFormat = end - start > 200 * 86400000 ? axisFormat : dateFormat;
-    drawChartDates(context, { start, end, left, right, baseline: height - 4, format: date => chartDateFormat.format(date) });
-    const trace = () => {
-      context.beginPath();
-      context.moveTo(x(start), y(opening));
-      for (const [date, amount] of points) context.lineTo(x(date), y(amount));
-    };
-    trace();
-    context.lineTo(right, bottom);
-    context.lineTo(left, bottom);
-    const fill = context.createLinearGradient(0, top, 0, bottom);
-    fill.addColorStop(0, '#dc887e45');
-    fill.addColorStop(1, '#dc887e04');
-    context.fillStyle = fill;
-    context.fill();
-    trace();
-    context.strokeStyle = '#ffad96';
-    context.lineWidth = 2.5;
-    context.lineJoin = 'round';
-    context.stroke();
-    context.beginPath();
-    context.arc(right, y(running), 4, 0, 2 * Math.PI);
-    context.fillStyle = '#ffad96';
-    context.fill();
-    setChartInspection(chart, { points, start, end, left, right, top, bottom });
+    drawTransactionChart(chart, transactions, months, end);
   }
   const buttons = [...document.querySelectorAll('[data-months]')];
   for (const button of buttons) {
